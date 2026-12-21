@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Owner Live Orders - Queen Nilgiris</title>
+  <title>Owner Live Orders Dashboard</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #eef3ee; color: #222; }
-    header { background: #0f3d16; color: #fff; padding: 16px; text-align: center; }
-    .container { max-width: 900px; margin: 16px auto; padding: 0 12px; }
-    .card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    button { background: #1b5e20; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    button.secondary { background: #455a64; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
-    th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
-    .err { color: #b71c1c; font-weight: bold; margin-top: 8px; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f7f5; color: #1f2937; }
+    header { background: #14532d; color: #fff; padding: 16px; text-align: center; }
+    .container { max-width: 960px; margin: 16px auto; padding: 0 12px 40px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow-x: auto; }
+    .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    button { background: #e5e7eb; color: #111827; border: none; border-radius: 8px; padding: 9px 14px; cursor: pointer; font-weight: bold; }
+    .accept-btn { background: #15803d; color: #fff; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+    th { background: #f9fafb; }
+    .err { color: #b91c1c; font-weight: bold; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -23,69 +25,95 @@
 
   <div class="container">
     <div class="card">
-      <button class="secondary" onclick="loadOrders()">Refresh Now</button>
-      <span id="autoStatus" style="margin-left:10px; font-size:13px;">Auto-refresh: 5s</span>
-      <div class="err" id="errMsg"></div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Table</th>
-              <th>Items</th>
-              <th>Total</th>
-              <th>Time</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="ordersBody"></tbody>
-        </table>
+      <div class="toolbar">
+        <button onclick="loadOrders()">Refresh Now</button>
+        <span>Auto-refresh: 5s</span>
       </div>
+      <div id="errorBox" class="err"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Table</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody">
+          <tr><td colspan="7">இன்னும் ஆர்டர்கள் இல்லை.</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxCDFR9VTV8mdvtBbO2-DI2mRDGmUBuKaLLh8-Cp31hz4CRyYoINRXUJ-2wRIXShrGZfg/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbzvNek_4GV8iTBNNWfmVCA9kbfZeALg77y-lwIgeyG9_7RzOyNNnUlXyNdiG2WWq3j50g/exec";
 
     async function loadOrders() {
-      const errEl = document.getElementById("errMsg");
-      errEl.textContent = "";
+      const errBox = document.getElementById("errorBox");
+      const tbody = document.getElementById("ordersBody");
+
       try {
-        const res = await fetch(API_URL + "?action=getOrders&t=" + Date.now());
+        const res = await fetch(API_URL + "?t=" + Date.now(), { cache: "no-store" });
         const data = await res.json();
-        const rows = Array.isArray(data) ? data : (data.orders || []);
-        const tbody = document.getElementById("ordersBody");
-        if (!rows.length) {
-          tbody.innerHTML = "<tr><td colspan='7'>இன்னும் ஆர்டர்கள் இல்லை.</td></tr>";
+        const orders = Array.isArray(data.orders) ? data.orders : [];
+
+        errBox.textContent = "";
+
+        if (orders.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7">இன்னும் ஆர்டர்கள் இல்லை.</td></tr>';
           return;
         }
-        tbody.innerHTML = rows.slice().reverse().map(r => `
-          <tr>
-            <td>${r.id || ""}</td>
-            <td>${r.table || ""}</td>
-            <td>${r.items || ""}</td>
-            <td>₹${r.total || 0}</td>
-            <td>${r.time || ""}</td>
-            <td>${r.status || "Pending"}</td>
-            <td>
-              ${r.status !== "Accepted" ? `<button onclick="acceptOrder('${r.id}')">Accept</button>` : "Done"}
-            </td>
-          </tr>
-        `).join("");
-      } catch (e) {
-        errEl.textContent = "Sheet-லிருந்து ஆர்டர் படிக்க முடியவில்லை. Apps Script URL & Access சரிபார்க்கவும்.";
+
+        tbody.innerHTML = orders.slice().reverse().map(o => {
+          const isAccepted = String(o.status || "").toLowerCase() === "accepted";
+          return `
+            <tr>
+              <td>${escapeHtml(o.id)}</td>
+              <td>${escapeHtml(o.table)}</td>
+              <td>${escapeHtml(o.items)}</td>
+              <td>₹${Number(o.total || 0)}</td>
+              <td>${escapeHtml(o.time)}</td>
+              <td>${escapeHtml(o.status || "Pending")}</td>
+              <td>
+                ${isAccepted
+                  ? "Accepted"
+                  : `<button class="accept-btn" onclick="acceptOrder('${escapeJs(o.id)}')">Accept</button>`
+                }
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        errBox.textContent = "ஆர்டர்களை எடுக்க முடியவில்லை. Apps Script Access (Anyone) சரிபார்க்கவும்.";
       }
     }
 
     async function acceptOrder(id) {
-      await fetch(API_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "updateStatus", id, status: "Accepted" })
-      });
-      setTimeout(loadOrders, 1200);
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "updateStatus", id: id, status: "Accepted" })
+        });
+        setTimeout(loadOrders, 800);
+      } catch (err) {
+        document.getElementById("errorBox").textContent = "Accept செய்ய முடியவில்லை.";
+      }
+    }
+
+    function escapeHtml(v) {
+      return String(v || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeJs(v) {
+      return String(v || "").replace(/['"\\]/g, "\\$&");
     }
 
     loadOrders();
@@ -93,5 +121,3 @@
   </script>
 </body>
 </html>
- 
-
