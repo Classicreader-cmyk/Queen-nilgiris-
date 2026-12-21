@@ -19,6 +19,7 @@
     .total { font-weight: bold; font-size: 17px; margin-top: 10px; }
     .msg { margin-top: 12px; font-weight: bold; color: #14532d; }
     .err { color: #b91c1c; }
+    .wa-btn { display: inline-block; margin-top: 10px; background: #16a34a; color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; }
   </style>
 </head>
 <body>
@@ -42,11 +43,13 @@
       <br />
       <button id="submitBtn" onclick="submitOrder()">Submit Order</button>
       <div id="statusMsg" class="msg"></div>
+      <div id="waBox"></div>
     </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzvNek_4GV8iTBNNWfmVCA9kbfZeALg77y-lwIgeyG9_7RzOyNNnUlXyNdiG2WWq3j50g/exec";
+    const OWNER_WHATSAPP = "916369150294";
 
     const MENU = [
       { name: "மாதுளை", price: 40 },
@@ -107,14 +110,27 @@
       totalEl.textContent = `Total: ₹${total}`;
     }
 
+    function buildWhatsAppUrl(orderId, table, itemsText, total, time) {
+      const text =
+        `Queen Nilgiris Cafe - New Order\n` +
+        `Order ID: ${orderId}\n` +
+        `Table: ${table}\n` +
+        `Items: ${itemsText}\n` +
+        `Total: ₹${total}\n` +
+        `Time: ${time}`;
+      return `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
+    }
+
     async function submitOrder() {
       const entries = Object.values(cart);
       const msgEl = document.getElementById("statusMsg");
+      const waBox = document.getElementById("waBox");
       const btn = document.getElementById("submitBtn");
 
       if (entries.length === 0) {
         msgEl.className = "msg err";
         msgEl.textContent = "முதலில் ஏதாவது ஒரு ஜூஸை Add செய்யவும்.";
+        waBox.innerHTML = "";
         return;
       }
 
@@ -127,9 +143,10 @@
       btn.disabled = true;
       msgEl.className = "msg";
       msgEl.textContent = "Sending order...";
+      waBox.innerHTML = "";
 
       try {
-        await fetch(API_URL, {
+        fetch(API_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -141,13 +158,17 @@
             time: time,
             status: "Pending"
           })
-        });
+        }).catch(() => {});
 
+        const waUrl = buildWhatsAppUrl(orderId, table, itemsText, total, time);
         msgEl.className = "msg";
         msgEl.textContent = `Order sent! (${orderId})`;
+        waBox.innerHTML = `<a class="wa-btn" href="${waUrl}" target="_blank" rel="noopener">WhatsApp-ல் அனுப்பு</a>`;
 
         Object.keys(cart).forEach(k => delete cart[k]);
         renderCart();
+
+        window.location.href = waUrl;
       } catch (err) {
         msgEl.className = "msg err";
         msgEl.textContent = "Order அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
