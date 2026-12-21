@@ -4,88 +4,447 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Queen Nilgiris Cafe - Fresh Juice Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f4f7f5; color: #1f2937; }
-    header { background: #14532d; color: #fff; padding: 16px; text-align: center; }
-    .container { max-width: 680px; margin: 16px auto; padding: 0 14px 40px; }
-    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
-    .item:last-child { border-bottom: none; }
-    .price { color: #374151; font-size: 14px; margin-top: 4px; }
-    button { background: #15803d; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
-    button:disabled { background: #9ca3af; cursor: not-allowed; }
-    input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 6px; margin-bottom: 12px; }
-    .cart-row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 14px; }
-    .total { font-weight: bold; font-size: 17px; margin-top: 10px; }
-    .msg { margin-top: 12px; font-weight: bold; color: #14532d; }
+    :root {
+      --bg: #f6f8f4;
+      --card: #ffffff;
+      --ink: #16221b;
+      --muted: #5c6d63;
+      --green: #0f766e;
+      --green-dark: #064e3b;
+      --accent: #f59e0b;
+      --wa: #16a34a;
+      --ring: rgba(15, 118, 110, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans Tamil', 'Poppins', sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, #dcfce7 0%, transparent 40%),
+        radial-gradient(circle at 95% 10%, #fef3c7 0%, transparent 42%),
+        var(--bg);
+      color: var(--ink);
+      padding-bottom: 115px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #15803d 100%);
+      color: #fff;
+      padding: 26px 18px 34px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 12px 28px rgba(6, 78, 59, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      right: -45px;
+      top: -55px;
+    }
+
+    .hero-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: #d1fae5;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: -14px auto 0;
+      padding: 0 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 118, 110, 0.08);
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .section-tag {
+      font-size: 12px;
+      background: #ecfdf5;
+      color: #047857;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #fafafa;
+      border: 1px solid #eef2f0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .item-info { flex: 1; min-width: 0; }
+
+    .item-name {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .item-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 2px 0 6px;
+    }
+
+    .price-chip {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--green-dark);
+      background: #dcfce7;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, #16a34a, #0f766e);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.25);
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #d1d5db;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px dashed #e5e7eb;
+      font-size: 14px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 12px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #15803d, #16a34a);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28);
+    }
+
+    .submit-btn:disabled {
+      background: #9ca3af;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .msg {
+      margin-top: 12px;
+      font-weight: 700;
+      color: #065f46;
+    }
+
     .err { color: #b91c1c; }
-    .wa-btn { display: inline-block; margin-top: 10px; background: #16a34a; color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; }
+
+    .wa-btn {
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--wa);
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+    }
+
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(6, 78, 59, 0.96);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.16);
+      z-index: 20;
+    }
+
+    .sticky-bar a {
+      background: #fbbf24;
+      color: #111827;
+      text-decoration: none;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h2>Queen Nilgiris Cafe</h2>
-    <div>Fresh Juice Menu</div>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="badge-row">
+        <span class="pill">100% Fresh Fruit</span>
+        <span class="pill">No Sugar Added Option</span>
+        <span class="pill">Instant WhatsApp Order</span>
+      </div>
+      <h1>Queen Nilgiris Cafe</h1>
+      <p class="subtitle">குளிர்ச்சியான ஃப்ரெஷ் ஜூஸ் மெனு — டேபிளில் இருந்தே ஆர்டர் செய்யுங்கள்</p>
+    </div>
   </header>
 
-  <div class="container">
-    <div class="card">
-      <h3>Fresh Juice Menu</h3>
-      <div id="menu"></div>
-    </div>
+  <main class="container">
+    <section class="card">
+      <div class="section-title">
+        <span>Fresh Juice Menu</span>
+        <span class="section-tag">5 Varieties</span>
+      </div>
+      <div id="menu" class="menu-grid"></div>
+    </section>
 
-    <div class="card">
-      <h3>Place Order</h3>
+    <section class="card" id="orderSection">
+      <div class="section-title">
+        <span>Place Order</span>
+        <span class="section-tag">WhatsApp Direct</span>
+      </div>
       <label for="tableInput">Table Number</label>
       <input id="tableInput" type="text" placeholder="Table 1" />
-      <div id="cart">Cart is empty</div>
-      <div class="total" id="totalText">Total: ₹0</div>
-      <br />
-      <button id="submitBtn" onclick="submitOrder()">Submit Order</button>
+      <div id="cart">உங்கள் கார்ட் காலியாக உள்ளது.</div>
+      <div class="total-row">
+        <span>Total</span>
+        <span id="totalText">₹0</span>
+      </div>
+      <button id="submitBtn" class="submit-btn" onclick="submitOrder()">Submit & Send to WhatsApp</button>
       <div id="statusMsg" class="msg"></div>
       <div id="waBox"></div>
+    </section>
+  </main>
+
+  <div class="sticky-bar">
+    <div>
+      <div id="barCount" style="font-size:13px;color:#d1fae5;">0 items selected</div>
+      <div id="barTotal" style="font-size:17px;font-weight:800;">₹0</div>
     </div>
+    <a href="#orderSection">Order Now</a>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzvNek_4GV8iTBNNWfmVCA9kbfZeALg77y-lwIgeyG9_7RzOyNNnUlXyNdiG2WWq3j50g/exec";
     const OWNER_WHATSAPP = "916369150294";
 
+    // விருப்பப்பட்டால் img இடத்தில் உங்கள் ரெப்போவின் பட URL கொடுக்கலாம் (எ.கா: "images/apple.jpg")
     const MENU = [
-      { name: "மாதுளை", price: 40 },
-      { name: "ஆப்பிள்", price: 40 },
-      { name: "முலாம்பழம்", price: 20 },
-      { name: "பைனாப்பிள்", price: 30 },
-      { name: "கிரேப்ஸ்", price: 30 }
+      { name: "மாதுளை", price: 40, emoji: "🍎", bg: "#ffe4e6", desc: "ஆன்டி-ஆக்ஸிடன்ட் நிறைந்த ஃப்ரெஷ் ஜூஸ்", img: "" },
+      { name: "ஆப்பிள்", price: 40, emoji: "🍏", bg: "#fee2e2", desc: "இனிப்பும் புத்துணர்ச்சியும் கலந்த ஜூஸ்", img: "" },
+      { name: "முலாம்பழம்", price: 20, emoji: "🍈", bg: "#fef3c7", desc: "உடல் சூட்டைத் தணிக்கும் குளிர் பானம்", img: "" },
+      { name: "பைனாப்பிள்", price: 30, emoji: "🍍", bg: "#fef9c3", desc: "புளிப்பும் சுவையும் நிறைந்த ஸ்பெஷல்", img: "" },
+      { name: "கிரேப்ஸ்", price: 30, emoji: "🍇", bg: "#f3e8ff", desc: "கருப்பு திராட்சை ஃப்ரெஷ் ஜூஸ்", img: "" }
     ];
 
     const cart = {};
 
     function initTableFromQuery() {
       const params = new URLSearchParams(window.location.search);
-      const table = params.get("table") || "Table 1";
-      document.getElementById("tableInput").value = table;
+      document.getElementById("tableInput").value = params.get("table") || "Table 1";
+    }
+
+    function renderThumb(item) {
+      if (item.img) {
+        return `<div class="thumb" style="background:${item.bg}"><img src="${item.img}" alt="${item.name}" /></div>`;
+      }
+      return `<div class="thumb" style="background:${item.bg}">${item.emoji}</div>`;
     }
 
     function renderMenu() {
       const el = document.getElementById("menu");
-      el.innerHTML = MENU.map((item, idx) => `
-        <div class="item">
-          <div>
-            <strong>${item.name}</strong>
-            <div class="price">₹${item.price}</div>
+      el.innerHTML = MENU.map((item, idx) => {
+        const qty = cart[item.name]?.qty || 0;
+        const actionHtml = qty === 0
+          ? `<button class="add-btn" onclick="addItem(${idx})">+ Add</button>`
+          : `<div class="qty-box">
+               <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+               <span class="qty-val">${qty}</span>
+               <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+             </div>`;
+        return `
+          <div class="item-card">
+            ${renderThumb(item)}
+            <div class="item-info">
+              <p class="item-name">${item.name}</p>
+              <p class="item-desc">${item.desc}</p>
+              <span class="price-chip">₹${item.price}</span>
+            </div>
+            ${actionHtml}
           </div>
-          <button onclick="addItem(${idx})">Add</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function addItem(idx) {
       const item = MENU[idx];
-      if (!cart[item.name]) {
-        cart[item.name] = { name: item.name, price: item.price, qty: 0 };
-      }
+      if (!cart[item.name]) cart[item.name] = { name: item.name, price: item.price, qty: 0 };
       cart[item.name].qty += 1;
+      renderMenu();
+      renderCart();
+    }
+
+    function changeQty(idx, delta) {
+      const item = MENU[idx];
+      if (!cart[item.name]) return;
+      cart[item.name].qty += delta;
+      if (cart[item.name].qty <= 0) delete cart[item.name];
+      renderMenu();
       renderCart();
     }
 
@@ -93,21 +452,29 @@
       const entries = Object.values(cart);
       const cartEl = document.getElementById("cart");
       const totalEl = document.getElementById("totalText");
+      const barCount = document.getElementById("barCount");
+      const barTotal = document.getElementById("barTotal");
 
       if (entries.length === 0) {
-        cartEl.innerHTML = "Cart is empty";
-        totalEl.textContent = "Total: ₹0";
+        cartEl.innerHTML = "உங்கள் கார்ட் காலியாக உள்ளது.";
+        totalEl.textContent = "₹0";
+        barCount.textContent = "0 items selected";
+        barTotal.textContent = "₹0";
         return;
       }
 
       let total = 0;
+      let count = 0;
       cartEl.innerHTML = entries.map(row => {
         const lineTotal = row.price * row.qty;
         total += lineTotal;
-        return `<div class="cart-row"><span>${row.name} x ${row.qty}</span><span>₹${lineTotal}</span></div>`;
+        count += row.qty;
+        return `<div class="cart-row"><span>${row.name} × ${row.qty}</span><strong>₹${lineTotal}</strong></div>`;
       }).join("");
 
-      totalEl.textContent = `Total: ₹${total}`;
+      totalEl.textContent = `₹${total}`;
+      barCount.textContent = `${count} item(s) selected`;
+      barTotal.textContent = `₹${total}`;
     }
 
     function buildWhatsAppUrl(orderId, table, itemsText, total, time) {
@@ -151,12 +518,7 @@
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            id: orderId,
-            table: table,
-            items: itemsText,
-            total: total,
-            time: time,
-            status: "Pending"
+            id: orderId, table, items: itemsText, total, time, status: "Pending"
           })
         }).catch(() => {});
 
@@ -166,8 +528,8 @@
         waBox.innerHTML = `<a class="wa-btn" href="${waUrl}" target="_blank" rel="noopener">WhatsApp-ல் அனுப்பு</a>`;
 
         Object.keys(cart).forEach(k => delete cart[k]);
+        renderMenu();
         renderCart();
-
         window.location.href = waUrl;
       } catch (err) {
         msgEl.className = "msg err";
