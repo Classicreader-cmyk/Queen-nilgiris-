@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Queen Nilgiris Cafe - QR Order</title>
+  <title>Queen Nilgiris Juice Shop</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; color: #222; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f7f4; color: #222; }
     header { background: #1b5e20; color: #fff; padding: 16px; text-align: center; }
     .container { max-width: 720px; margin: 16px auto; padding: 0 12px; }
     .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
@@ -13,27 +13,29 @@
     .item:last-child { border-bottom: none; }
     button { background: #1b5e20; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
     button.secondary { background: #455a64; }
-    input, select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; width: 100%; box-sizing: border-box; margin-top: 6px; }
-    .row { display: flex; gap: 10px; margin-top: 10px; }
+    button.danger { background: #b71c1c; }
+    input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; width: 100%; box-sizing: border-box; margin-top: 6px; }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
     .status-msg { margin-top: 10px; font-weight: bold; color: #1b5e20; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <header>
-    <h2>Queen Nilgiris Cafe</h2>
-    <div id="tableBadge">Table: General</div>
+    <h2>Queen Nilgiris Fresh Juice</h2>
+    <div id="tableBadge">Table: Table 1</div>
   </header>
 
   <div class="container">
     <div class="card">
-      <h3>Menu</h3>
+      <h3>Fresh Juice Menu</h3>
       <div id="menuList"></div>
     </div>
 
     <div class="card">
-      <h3>Your Order</h3>
+      <h3>Your Juice Order</h3>
       <label>Table Number</label>
       <input type="text" id="tableInput" placeholder="e.g. Table 1" />
       <div id="cartList">Cart is empty</div>
@@ -43,35 +45,50 @@
     </div>
 
     <div class="card">
-      <h3>Live Orders (Owner View)</h3>
-      <button class="secondary" onclick="loadOrders()">Refresh Orders</button>
-      <div style="overflow-x:auto; margin-top:10px;">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Table</th>
-              <th>Items</th>
-              <th>Total</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="ordersBody"></tbody>
-        </table>
+      <h3>Owner Login (Live Orders)</h3>
+      <div id="loginBox">
+        <label>Owner PIN</label>
+        <input type="password" id="ownerPinInput" placeholder="Enter PIN (default: 1234)" />
+        <div class="row">
+          <button onclick="ownerLogin()">Login</button>
+        </div>
+        <div class="status-msg" id="loginMsg"></div>
+      </div>
+
+      <div id="ownerPanel" class="hidden">
+        <div class="row">
+          <button class="secondary" onclick="loadOrders()">Refresh Orders</button>
+          <button class="danger" onclick="ownerLogout()">Logout</button>
+        </div>
+        <div style="overflow-x:auto; margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Table</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     const API_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+    const OWNER_PIN = "1234";
 
     const MENU = [
-      { id: 1, name: "Filter Coffee", price: 30 },
-      { id: 2, name: "Masala Tea", price: 25 },
-      { id: 3, name: "Veg Puff", price: 35 },
-      { id: 4, name: "Bun Butter Jam", price: 45 },
-      { id: 5, name: "Samosa (2 pcs)", price: 40 }
+      { id: 1, name: "மாதுளை", price: 40 },
+      { id: 2, name: "ஆப்பிள்", price: 40 },
+      { id: 3, name: "முலாம்பழம்", price: 20 },
+      { id: 4, name: "பைனாப்பிள்", price: 30 },
+      { id: 5, name: "கிரேப்ஸ்", price: 30 }
     ];
 
     let cart = [];
@@ -119,7 +136,7 @@
     async function placeOrder() {
       const table = document.getElementById("tableInput").value.trim() || "Table 1";
       if (!cart.length) {
-        alert("முதலில் ஏதாவது item சேர்க்கவும்.");
+        alert("முதலில் ஏதாவது ஜூஸ் சேர்க்கவும்.");
         return;
       }
       const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
@@ -145,10 +162,32 @@
         cart = [];
         renderCart();
         document.getElementById("orderMsg").textContent = "Order sent! (" + payload.id + ")";
-        setTimeout(loadOrders, 1500);
+        if (sessionStorage.getItem("ownerAuth") === "1") {
+          setTimeout(loadOrders, 1500);
+        }
       } catch (e) {
         document.getElementById("orderMsg").textContent = "Error sending order.";
       }
+    }
+
+    function ownerLogin() {
+      const pin = document.getElementById("ownerPinInput").value.trim();
+      if (pin === OWNER_PIN) {
+        sessionStorage.setItem("ownerAuth", "1");
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("ownerPanel").classList.remove("hidden");
+        document.getElementById("loginMsg").textContent = "";
+        loadOrders();
+      } else {
+        document.getElementById("loginMsg").textContent = "தவறான PIN.";
+      }
+    }
+
+    function ownerLogout() {
+      sessionStorage.removeItem("ownerAuth");
+      document.getElementById("ownerPanel").classList.add("hidden");
+      document.getElementById("loginBox").classList.remove("hidden");
+      document.getElementById("ownerPinInput").value = "";
     }
 
     async function loadOrders() {
@@ -186,7 +225,11 @@
 
     renderMenu();
     renderCart();
-    loadOrders();
+    if (sessionStorage.getItem("ownerAuth") === "1") {
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("ownerPanel").classList.remove("hidden");
+      loadOrders();
+    }
   </script>
 </body>
 </html>
