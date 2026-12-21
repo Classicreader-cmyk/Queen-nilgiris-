@@ -15,8 +15,8 @@
       --muted: #5c6d63;
       --green: #0f766e;
       --green-dark: #064e3b;
-      --accent: #f59e0b;
       --wa: #16a34a;
+      --upi: #1d4ed8;
       --ring: rgba(15, 118, 110, 0.16);
     }
 
@@ -40,62 +40,24 @@
       border-bottom-left-radius: 28px;
       border-bottom-right-radius: 28px;
       box-shadow: 0 12px 28px rgba(6, 78, 59, 0.22);
-      position: relative;
-      overflow: hidden;
     }
 
-    .hero::after {
-      content: "";
-      position: absolute;
-      width: 190px;
-      height: 190px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      right: -45px;
-      top: -55px;
-    }
+    .hero-inner { max-width: 680px; margin: 0 auto; }
 
-    .hero-inner {
-      max-width: 680px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 1;
-    }
-
-    .badge-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 
     .pill {
       background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(6px);
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-    }
+    h1 { margin: 0; font-size: 28px; font-weight: 800; }
+    .subtitle { margin: 6px 0 0; color: #d1fae5; font-size: 14px; }
 
-    .subtitle {
-      margin: 6px 0 0;
-      color: #d1fae5;
-      font-size: 14px;
-    }
-
-    .container {
-      max-width: 680px;
-      margin: -14px auto 0;
-      padding: 0 14px;
-    }
+    .container { max-width: 680px; margin: -14px auto 0; padding: 0 14px; }
 
     .card {
       background: var(--card);
@@ -124,11 +86,7 @@
       font-weight: 700;
     }
 
-    .menu-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
+    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 
     .item-card {
       display: flex;
@@ -138,12 +96,6 @@
       border-radius: 16px;
       background: #fafafa;
       border: 1px solid #eef2f0;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .item-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
     }
 
     .thumb {
@@ -156,29 +108,13 @@
       font-size: 34px;
       flex-shrink: 0;
       overflow: hidden;
-      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
     }
 
-    .thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
 
     .item-info { flex: 1; min-width: 0; }
-
-    .item-name {
-      font-size: 17px;
-      font-weight: 800;
-      margin: 0;
-    }
-
-    .item-desc {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 2px 0 6px;
-    }
+    .item-name { font-size: 17px; font-weight: 800; margin: 0; }
+    .item-desc { font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
 
     .price-chip {
       display: inline-block;
@@ -190,11 +126,7 @@
       border-radius: 999px;
     }
 
-    .qty-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
 
     .add-btn {
       background: linear-gradient(135deg, #16a34a, #0f766e);
@@ -205,7 +137,6 @@
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
-      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.25);
     }
 
     .qty-btn {
@@ -217,24 +148,13 @@
       font-size: 18px;
       font-weight: 700;
       cursor: pointer;
-      color: var(--ink);
     }
 
-    .qty-val {
-      min-width: 22px;
-      text-align: center;
-      font-weight: 800;
-    }
+    .qty-val { min-width: 22px; text-align: center; font-weight: 800; }
 
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
 
-    input {
+    input, select {
       width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
@@ -242,27 +162,43 @@
       font-size: 15px;
       outline: none;
       margin-bottom: 14px;
+      background: #fff;
     }
 
-    input:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 4px var(--ring);
+    input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 4px var(--ring); }
+
+    .cart-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #e5e7eb; font-size: 14px; }
+    .total-row { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; margin-top: 12px; }
+
+    .upi-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
     }
 
-    .cart-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 7px 0;
-      border-bottom: 1px dashed #e5e7eb;
+    .upi-btn {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--upi);
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 800;
       font-size: 14px;
     }
 
-    .total-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 18px;
-      font-weight: 800;
+    .qr-img {
       margin-top: 12px;
+      width: 180px;
+      height: 180px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+      border: 1px solid #dbeafe;
+      display: none;
     }
 
     .submit-btn {
@@ -276,21 +212,10 @@
       font-size: 16px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28);
     }
 
-    .submit-btn:disabled {
-      background: #9ca3af;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    .msg {
-      margin-top: 12px;
-      font-weight: 700;
-      color: #065f46;
-    }
-
+    .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .msg { margin-top: 12px; font-weight: 700; color: #065f46; }
     .err { color: #b91c1c; }
 
     .wa-btn {
@@ -310,13 +235,11 @@
       right: 0;
       bottom: 0;
       background: rgba(6, 78, 59, 0.96);
-      backdrop-filter: blur(10px);
       color: #fff;
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.16);
       z-index: 20;
     }
 
@@ -336,11 +259,11 @@
     <div class="hero-inner">
       <div class="badge-row">
         <span class="pill">100% Fresh Fruit</span>
-        <span class="pill">No Sugar Added Option</span>
+        <span class="pill">UPI Ready</span>
         <span class="pill">Instant WhatsApp Order</span>
       </div>
       <h1>Queen Nilgiris Cafe</h1>
-      <p class="subtitle">குளிர்ச்சியான ஃப்ரெஷ் ஜூஸ் மெனு — டேபிளில் இருந்தே ஆர்டர் செய்யுங்கள்</p>
+      <p class="subtitle">குளிர்ச்சியான ஃப்ரெஷ் ஜூஸ் மெனு — டேபிளில் இருந்தே ஆர்டர் & UPI பேமெண்ட்</p>
     </div>
   </header>
 
@@ -356,15 +279,31 @@
     <section class="card" id="orderSection">
       <div class="section-title">
         <span>Place Order</span>
-        <span class="section-tag">WhatsApp Direct</span>
+        <span class="section-tag">WhatsApp + UPI</span>
       </div>
+
       <label for="tableInput">Table Number</label>
       <input id="tableInput" type="text" placeholder="Table 1" />
+
+      <label for="payMode">Payment Method</label>
+      <select id="payMode" onchange="updatePaymentBox()">
+        <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+        <option value="Cash">Cash at Counter</option>
+      </select>
+
       <div id="cart">உங்கள் கார்ட் காலியாக உள்ளது.</div>
       <div class="total-row">
         <span>Total</span>
         <span id="totalText">₹0</span>
       </div>
+
+      <div id="upiBox" class="upi-box" style="display:none;">
+        <div style="font-weight:800;color:#1e3a8a;">UPI Payment</div>
+        <div id="upiHint" style="font-size:13px;color:#1e40af;margin-top:4px;"></div>
+        <a id="upiPayLink" class="upi-btn" href="#">Pay via UPI App</a>
+        <div><img id="upiQrImg" class="qr-img" alt="UPI QR Code" /></div>
+      </div>
+
       <button id="submitBtn" class="submit-btn" onclick="submitOrder()">Submit & Send to WhatsApp</button>
       <div id="statusMsg" class="msg"></div>
       <div id="waBox"></div>
@@ -382,8 +321,9 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzvNek_4GV8iTBNNWfmVCA9kbfZeALg77y-lwIgeyG9_7RzOyNNnUlXyNdiG2WWq3j50g/exec";
     const OWNER_WHATSAPP = "916369150294";
+    const OWNER_UPI_ID = "32413241567@ybl";
+    const MERCHANT_NAME = "Queen Nilgiris Cafe";
 
-    // விருப்பப்பட்டால் img இடத்தில் உங்கள் ரெப்போவின் பட URL கொடுக்கலாம் (எ.கா: "images/apple.jpg")
     const MENU = [
       { name: "மாதுளை", price: 40, emoji: "🍎", bg: "#ffe4e6", desc: "ஆன்டி-ஆக்ஸிடன்ட் நிறைந்த ஃப்ரெஷ் ஜூஸ்", img: "" },
       { name: "ஆப்பிள்", price: 40, emoji: "🍏", bg: "#fee2e2", desc: "இனிப்பும் புத்துணர்ச்சியும் கலந்த ஜூஸ்", img: "" },
@@ -399,10 +339,12 @@
       document.getElementById("tableInput").value = params.get("table") || "Table 1";
     }
 
+    function getTotal() {
+      return Object.values(cart).reduce((sum, e) => sum + e.price * e.qty, 0);
+    }
+
     function renderThumb(item) {
-      if (item.img) {
-        return `<div class="thumb" style="background:${item.bg}"><img src="${item.img}" alt="${item.name}" /></div>`;
-      }
+      if (item.img) return `<div class="thumb" style="background:${item.bg}"><img src="${item.img}" alt="${item.name}" /></div>`;
       return `<div class="thumb" style="background:${item.bg}">${item.emoji}</div>`;
     }
 
@@ -448,6 +390,39 @@
       renderCart();
     }
 
+    function buildUpiUrl(amount, note) {
+      const params = new URLSearchParams({
+        pa: OWNER_UPI_ID,
+        pn: MERCHANT_NAME,
+        am: String(amount),
+        cu: "INR",
+        tn: note
+      });
+      return `upi://pay?${params.toString()}`;
+    }
+
+    function updatePaymentBox() {
+      const mode = document.getElementById("payMode").value;
+      const upiBox = document.getElementById("upiBox");
+      const total = getTotal();
+
+      if (mode !== "UPI" || total <= 0) {
+        upiBox.style.display = "none";
+        return;
+      }
+
+      const upiUrl = buildUpiUrl(total, MERCHANT_NAME);
+      const linkEl = document.getElementById("upiPayLink");
+      const hintEl = document.getElementById("upiHint");
+      const qrEl = document.getElementById("upiQrImg");
+
+      hintEl.textContent = `UPI ID: ${OWNER_UPI_ID} • Amount: ₹${total}`;
+      linkEl.href = upiUrl;
+      qrEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUrl)}`;
+      qrEl.style.display = "block";
+      upiBox.style.display = "block";
+    }
+
     function renderCart() {
       const entries = Object.values(cart);
       const cartEl = document.getElementById("cart");
@@ -460,6 +435,7 @@
         totalEl.textContent = "₹0";
         barCount.textContent = "0 items selected";
         barTotal.textContent = "₹0";
+        updatePaymentBox();
         return;
       }
 
@@ -475,15 +451,17 @@
       totalEl.textContent = `₹${total}`;
       barCount.textContent = `${count} item(s) selected`;
       barTotal.textContent = `₹${total}`;
+      updatePaymentBox();
     }
 
-    function buildWhatsAppUrl(orderId, table, itemsText, total, time) {
+    function buildWhatsAppUrl(orderId, table, itemsText, total, time, payMode) {
       const text =
         `Queen Nilgiris Cafe - New Order\n` +
         `Order ID: ${orderId}\n` +
         `Table: ${table}\n` +
         `Items: ${itemsText}\n` +
         `Total: ₹${total}\n` +
+        `Payment: ${payMode}\n` +
         `Time: ${time}`;
       return `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
     }
@@ -502,8 +480,9 @@
       }
 
       const table = (document.getElementById("tableInput").value || "Table 1").trim();
+      const payMode = document.getElementById("payMode").value;
       const itemsText = entries.map(e => `${e.name} x${e.qty}`).join(", ");
-      const total = entries.reduce((sum, e) => sum + e.price * e.qty, 0);
+      const total = getTotal();
       const orderId = "ORD-" + Math.floor(10000 + Math.random() * 90000);
       const time = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
 
@@ -518,11 +497,11 @@
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            id: orderId, table, items: itemsText, total, time, status: "Pending"
+            id: orderId, table, items: itemsText, total, payment: payMode, time, status: "Pending"
           })
         }).catch(() => {});
 
-        const waUrl = buildWhatsAppUrl(orderId, table, itemsText, total, time);
+        const waUrl = buildWhatsAppUrl(orderId, table, itemsText, total, time, payMode);
         msgEl.className = "msg";
         msgEl.textContent = `Order sent! (${orderId})`;
         waBox.innerHTML = `<a class="wa-btn" href="${waUrl}" target="_blank" rel="noopener">WhatsApp-ல் அனுப்பு</a>`;
