@@ -3,129 +3,160 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Queen Nilgiris Juice - Order</title>
+  <title>Queen Nilgiris Cafe - Fresh Juice Menu</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f4f7f4; color: #222; }
-    header { background: #1b5e20; color: #fff; padding: 16px; text-align: center; }
-    .container { max-width: 640px; margin: 16px auto; padding: 0 12px; }
-    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f7f5; color: #1f2937; }
+    header { background: #14532d; color: #fff; padding: 16px; text-align: center; }
+    .container { max-width: 680px; margin: 16px auto; padding: 0 14px 40px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
     .item:last-child { border-bottom: none; }
-    button { background: #1b5e20; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; width: 100%; box-sizing: border-box; margin-top: 6px; }
-    .status-msg { margin-top: 10px; font-weight: bold; color: #1b5e20; }
+    .price { color: #374151; font-size: 14px; margin-top: 4px; }
+    button { background: #15803d; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+    input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 6px; margin-bottom: 12px; }
+    .cart-row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 14px; }
+    .total { font-weight: bold; font-size: 17px; margin-top: 10px; }
+    .msg { margin-top: 12px; font-weight: bold; color: #14532d; }
+    .err { color: #b91c1c; }
   </style>
 </head>
 <body>
   <header>
-    <h2>Queen Nilgiris Fresh Juice</h2>
-    <div id="tableBadge">Table: Table 1</div>
+    <h2>Queen Nilgiris Cafe</h2>
+    <div>Fresh Juice Menu</div>
   </header>
 
   <div class="container">
     <div class="card">
       <h3>Fresh Juice Menu</h3>
-      <div id="menuList"></div>
+      <div id="menu"></div>
     </div>
 
     <div class="card">
       <h3>Place Order</h3>
-      <label>Table Number</label>
-      <input type="text" id="tableInput" placeholder="e.g. Table 1" />
-      <div id="cartList">Cart is empty</div>
-      <p><strong>Total: ₹<span id="totalAmt">0</span></strong></p>
-      <button onclick="placeOrder()">Submit Order</button>
-      <div class="status-msg" id="orderMsg"></div>
+      <label for="tableInput">Table Number</label>
+      <input id="tableInput" type="text" placeholder="Table 1" />
+      <div id="cart">Cart is empty</div>
+      <div class="total" id="totalText">Total: ₹0</div>
+      <br />
+      <button id="submitBtn" onclick="submitOrder()">Submit Order</button>
+      <div id="statusMsg" class="msg"></div>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxCDFR9VTV8mdvtBbO2-DI2mRDGmUBuKaLLh8-Cp31hz4CRyYoINRXUJ-2wRIXShrGZfg/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbzvNek_4GV8iTBNNWfmVCA9kbfZeALg77y-lwIgeyG9_7RzOyNNnUlXyNdiG2WWq3j50g/exec";
 
     const MENU = [
-      { id: 1, name: "மாதுளை", price: 40 },
-      { id: 2, name: "ஆப்பிள்", price: 40 },
-      { id: 3, name: "முலாம்பழம்", price: 20 },
-      { id: 4, name: "பைனாப்பிள்", price: 30 },
-      { id: 5, name: "கிரேப்ஸ்", price: 30 }
+      { name: "மாதுளை", price: 40 },
+      { name: "ஆப்பிள்", price: 40 },
+      { name: "முலாம்பழம்", price: 20 },
+      { name: "பைனாப்பிள்", price: 30 },
+      { name: "கிரேப்ஸ்", price: 30 }
     ];
 
-    let cart = [];
+    const cart = {};
 
-    const params = new URLSearchParams(window.location.search);
-    const tableFromUrl = params.get("table") || "Table 1";
-    document.getElementById("tableInput").value = tableFromUrl;
-    document.getElementById("tableBadge").textContent = "Table: " + tableFromUrl;
+    function initTableFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const table = params.get("table") || "Table 1";
+      document.getElementById("tableInput").value = table;
+    }
 
     function renderMenu() {
-      const el = document.getElementById("menuList");
-      el.innerHTML = MENU.map(m => `
+      const el = document.getElementById("menu");
+      el.innerHTML = MENU.map((item, idx) => `
         <div class="item">
-          <div><strong>${m.name}</strong><br>₹${m.price}</div>
-          <button onclick="addToCart(${m.id})">Add</button>
+          <div>
+            <strong>${item.name}</strong>
+            <div class="price">₹${item.price}</div>
+          </div>
+          <button onclick="addItem(${idx})">Add</button>
         </div>
       `).join("");
     }
 
-    function addToCart(id) {
-      const item = MENU.find(m => m.id === id);
-      const existing = cart.find(c => c.id === id);
-      if (existing) existing.qty += 1;
-      else cart.push({ ...item, qty: 1 });
+    function addItem(idx) {
+      const item = MENU[idx];
+      if (!cart[item.name]) {
+        cart[item.name] = { name: item.name, price: item.price, qty: 0 };
+      }
+      cart[item.name].qty += 1;
       renderCart();
     }
 
     function renderCart() {
-      const el = document.getElementById("cartList");
-      if (!cart.length) {
-        el.innerHTML = "Cart is empty";
-        document.getElementById("totalAmt").textContent = "0";
+      const entries = Object.values(cart);
+      const cartEl = document.getElementById("cart");
+      const totalEl = document.getElementById("totalText");
+
+      if (entries.length === 0) {
+        cartEl.innerHTML = "Cart is empty";
+        totalEl.textContent = "Total: ₹0";
         return;
       }
-      el.innerHTML = cart.map(c => `
-        <div class="item">
-          <span>${c.name} × ${c.qty}</span>
-          <span>₹${c.price * c.qty}</span>
-        </div>
-      `).join("");
-      const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-      document.getElementById("totalAmt").textContent = total;
+
+      let total = 0;
+      cartEl.innerHTML = entries.map(row => {
+        const lineTotal = row.price * row.qty;
+        total += lineTotal;
+        return `<div class="cart-row"><span>${row.name} x ${row.qty}</span><span>₹${lineTotal}</span></div>`;
+      }).join("");
+
+      totalEl.textContent = `Total: ₹${total}`;
     }
 
-    async function placeOrder() {
-      const table = document.getElementById("tableInput").value.trim() || "Table 1";
-      if (!cart.length) {
-        alert("முதலில் ஏதாவது ஜூஸ் சேர்க்கவும்.");
+    async function submitOrder() {
+      const entries = Object.values(cart);
+      const msgEl = document.getElementById("statusMsg");
+      const btn = document.getElementById("submitBtn");
+
+      if (entries.length === 0) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "முதலில் ஏதாவது ஒரு ஜூஸை Add செய்யவும்.";
         return;
       }
-      const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-      const itemsText = cart.map(c => `${c.name} x${c.qty}`).join(", ");
-      const payload = {
-        action: "createOrder",
-        id: "ORD-" + Date.now().toString().slice(-5),
-        table,
-        items: itemsText,
-        total,
-        time: new Date().toLocaleString("en-IN"),
-        status: "Pending"
-      };
 
-      document.getElementById("orderMsg").textContent = "Sending order...";
+      const table = (document.getElementById("tableInput").value || "Table 1").trim();
+      const itemsText = entries.map(e => `${e.name} x${e.qty}`).join(", ");
+      const total = entries.reduce((sum, e) => sum + e.price * e.qty, 0);
+      const orderId = "ORD-" + Math.floor(10000 + Math.random() * 90000);
+      const time = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+      btn.disabled = true;
+      msgEl.className = "msg";
+      msgEl.textContent = "Sending order...";
+
       try {
         await fetch(API_URL, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            id: orderId,
+            table: table,
+            items: itemsText,
+            total: total,
+            time: time,
+            status: "Pending"
+          })
         });
-        cart = [];
+
+        msgEl.className = "msg";
+        msgEl.textContent = `Order sent! (${orderId})`;
+
+        Object.keys(cart).forEach(k => delete cart[k]);
         renderCart();
-        document.getElementById("orderMsg").textContent = "Order sent! (" + payload.id + ")";
-      } catch (e) {
-        document.getElementById("orderMsg").textContent = "Error sending order.";
+      } catch (err) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Order அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
+      } finally {
+        btn.disabled = false;
       }
     }
 
+    initTableFromQuery();
     renderMenu();
     renderCart();
   </script>
