@@ -3,458 +3,524 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Classic Reader — கதை & பயிற்சி</title>
+  <title>Queen Nilgiris Cafe - Fresh Juice Menu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #faf7f2;
+      --bg: #f6f8f4;
       --card: #ffffff;
-      --ink: #1e293b;
-      --muted: #475569;
-      --navy: #1e3a8a;
-      --gold: #d97706;
-      --ok-bg: #dcfce7;
-      --ok: #15803d;
-      --bad-bg: #fee2e2;
-      --bad: #b91c1c;
+      --ink: #16221b;
+      --muted: #5c6d63;
+      --green: #0f766e;
+      --green-dark: #064e3b;
       --wa: #16a34a;
-      --border: #e2e8f0;
+      --upi: #1d4ed8;
+      --ring: rgba(15, 118, 110, 0.16);
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: 'Noto Sans Tamil', 'Poppins', sans-serif;
       background:
-        radial-gradient(circle at 12% 8%, #fde68a44 0%, transparent 38%),
-        radial-gradient(circle at 90% 15%, #bfdbfe55 0%, transparent 40%),
-        var(--paper);
+        radial-gradient(circle at 10% 0%, #dcfce7 0%, transparent 40%),
+        radial-gradient(circle at 95% 10%, #fef3c7 0%, transparent 42%),
+        var(--bg);
       color: var(--ink);
-      padding-bottom: 48px;
+      padding-bottom: 115px;
     }
-    .wrap { max-width: 740px; margin: 0 auto; padding: 0 14px; }
 
-    header.hero {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #334155 100%);
+    .hero {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #15803d 100%);
       color: #fff;
-      padding: 28px 18px 34px;
+      padding: 26px 18px 34px;
       border-bottom-left-radius: 28px;
       border-bottom-right-radius: 28px;
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 12px 28px rgba(6, 78, 59, 0.22);
     }
-    .brand-pill {
-      display: inline-block;
-      background: rgba(245, 158, 11, 0.22);
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      color: #fef3c7;
-      padding: 4px 12px;
+
+    .hero-inner { max-width: 680px; margin: 0 auto; }
+
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 10px;
+      font-weight: 600;
     }
-    h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: 0.2px; }
-    .quote {
-      margin: 10px 0 0;
-      color: #e2e8f0;
-      font-size: 14px;
-      line-height: 1.65;
-      border-left: 3px solid var(--gold);
-      padding-left: 12px;
-    }
+
+    h1 { margin: 0; font-size: 28px; font-weight: 800; }
+    .subtitle { margin: 6px 0 0; color: #d1fae5; font-size: 14px; }
+
+    .container { max-width: 680px; margin: -14px auto 0; padding: 0 14px; }
 
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px;
-      margin-top: 16px;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 118, 110, 0.08);
     }
-    .sec-head {
+
+    .section-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .sec-title { margin: 0; font-size: 18px; font-weight: 800; }
-    .badge {
-      background: #fef3c7;
-      color: #92400e;
-      font-size: 12px;
+      margin: 0 0 14px;
+      font-size: 18px;
       font-weight: 800;
+    }
+
+    .section-tag {
+      font-size: 12px;
+      background: #ecfdf5;
+      color: #047857;
       padding: 4px 10px;
       border-radius: 999px;
-      white-space: nowrap;
+      font-weight: 700;
     }
 
-    .story-strip {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
+    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+    .item-card {
+      display: flex;
       align-items: center;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
+      gap: 14px;
+      padding: 12px;
       border-radius: 16px;
-      padding: 14px;
+      background: #fafafa;
+      border: 1px solid #eef2f0;
     }
-    @media (min-width: 600px) {
-      .story-strip { grid-template-columns: 140px 1fr; }
-    }
-    .sketch-box {
-      background: #fff;
-      border: 1px dashed #d97706;
-      border-radius: 14px;
-      padding: 8px;
-      text-align: center;
-    }
-    .sketch-box img, .sketch-box svg { width: 100%; max-height: 110px; display: block; border-radius: 10px; object-fit: cover; }
 
-    .q-card {
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px;
-      margin-top: 14px;
-      background: #fcfcfd;
+    .thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      flex-shrink: 0;
+      overflow: hidden;
     }
-    .q-title { margin: 0 0 10px; font-size: 15px; font-weight: 800; line-height: 1.5; }
-    .opt {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 11px 14px;
-      margin-bottom: 8px;
-      border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
-      background: #fff;
-      font-family: inherit;
+
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-size: 17px; font-weight: 800; margin: 0; }
+    .item-desc { font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
+
+    .price-chip {
+      display: inline-block;
+      font-weight: 800;
       font-size: 14px;
-      font-weight: 600;
+      color: var(--green-dark);
+      background: #dcfce7;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+
+    .add-btn {
+      background: linear-gradient(135deg, #16a34a, #0f766e);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
     }
-    .opt:disabled { cursor: default; }
-    .opt.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 800; }
-    .opt.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 800; }
 
-    .exp-box {
-      display: none;
-      margin-top: 10px;
-      border-radius: 14px;
-      padding: 12px;
-      border: 1px solid #bfdbfe;
-      background: #eff6ff;
-    }
-    .exp-box.show { display: block; }
-    .exp-status { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
-    .exp-status.ok { color: var(--ok); }
-    .exp-status.bad { color: var(--bad); }
-    .exp-note {
-      background: #fef9c3;
-      border-left: 4px solid var(--gold);
-      padding: 10px 12px;
+    .qty-btn {
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.6;
-      color: #422006;
-    }
-    .exp-img {
-      margin-top: 10px;
-      width: 100%;
-      max-height: 180px;
-      object-fit: cover;
-      border-radius: 12px;
       border: 1px solid #cbd5e1;
-      display: none;
+      background: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .summary-box {
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #eff6ff, #fef3c7);
-      border: 1px solid #fcd34d;
-      text-align: center;
-    }
-    .score-big { font-size: 28px; font-weight: 800; color: var(--navy); }
+    .qty-val { min-width: 22px; text-align: center; font-weight: 800; }
 
-    .field { margin-bottom: 12px; }
-    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
-    .req { color: var(--bad); }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+
     input, select {
       width: 100%;
-      padding: 11px 13px;
+      padding: 12px 14px;
       border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      font-family: inherit;
-      font-size: 14px;
+      border: 1.5px solid #d1d5db;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 14px;
       background: #fff;
     }
-    .err { color: var(--bad); font-size: 13px; font-weight: 700; min-height: 18px; margin-bottom: 8px; }
-    .wa-btn {
+
+    input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 4px var(--ring); }
+
+    .cart-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #e5e7eb; font-size: 14px; }
+    .total-row { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; margin-top: 12px; }
+
+    .upi-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .upi-btn {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--upi);
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .qr-img {
+      margin-top: 12px;
+      width: 180px;
+      height: 180px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+      border: 1px solid #dbeafe;
+      display: none;
+    }
+
+    .submit-btn {
       width: 100%;
-      background: var(--wa);
+      margin-top: 14px;
+      background: linear-gradient(135deg, #15803d, #16a34a);
       color: #fff;
       border: none;
       border-radius: 14px;
-      padding: 14px 18px;
-      font-family: inherit;
+      padding: 14px;
+      font-size: 16px;
       font-weight: 800;
-      font-size: 15px;
       cursor: pointer;
     }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; line-height: 1.5; }
+
+    .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .msg { margin-top: 12px; font-weight: 700; color: #065f46; }
+    .err { color: #b91c1c; }
+
+    .wa-btn {
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--wa);
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+    }
+
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(6, 78, 59, 0.96);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .sticky-bar a {
+      background: #fbbf24;
+      color: #111827;
+      text-decoration: none;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
   <header class="hero">
-    <div class="wrap">
-      <span class="brand-pill">CLASSIC READER</span>
-      <h1>புத்தகமாகப் படியுங்கள்… ஆசிரியர் அருகில் இருப்பது போல்</h1>
-      <p class="quote">
-        மனப்பாடம் செய்வது தேர்வுக்காக மட்டுமே; இயல்பாகப் புரிந்துகொள்வது வாழ்நாளுக்கு.
-        முதலில் 5 கேள்விப் பயிற்சியைச் செய்து பாருங்கள் — தவறானாலும் பரவாயில்லை, அங்கே தான் பாடம் தொடங்குகிறது.
-      </p>
+    <div class="hero-inner">
+      <div class="badge-row">
+        <span class="pill">100% Fresh Fruit</span>
+        <span class="pill">UPI Ready</span>
+        <span class="pill">Instant WhatsApp Order</span>
+      </div>
+      <h1>Queen Nilgiris Cafe</h1>
+      <p class="subtitle">குளிர்ச்சியான ஃப்ரெஷ் ஜூஸ் மெனு — டேபிளில் இருந்தே ஆர்டர் & UPI பேமெண்ட்</p>
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="container">
     <section class="card">
-      <div class="story-strip">
-        <div class="sketch-box" aria-hidden="true">
-          <svg viewBox="0 0 160 110">
-            <rect x="10" y="14" width="66" height="82" rx="8" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2"/>
-            <rect x="84" y="14" width="66" height="82" rx="8" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
-            <line x1="22" y1="34" x2="64" y2="34" stroke="#1e3a8a" stroke-width="3" stroke-linecap="round"/>
-            <line x1="22" y1="48" x2="58" y2="48" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
-            <line x1="96" y1="34" x2="138" y2="34" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
-            <line x1="96" y1="48" x2="130" y2="48" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div>
-          <div style="font-weight:800;font-size:15px;">இன்றைய திறந்த 5-கேள்விப் பயணம்</div>
-          <div style="font-size:13px;color:#475569;margin-top:4px;line-height:1.55;">
-            ஒவ்வொரு பதிலுக்கும் உடனே விளக்கம் வரும். முடித்ததும் கீழே உள்ள விவரங்களை நிரப்பி
-            <b>Classic Reader</b> கிளாஸ் / PDF-க்காக WhatsApp-ல் இணையலாம்.
-          </div>
-        </div>
+      <div class="section-title">
+        <span>Fresh Juice Menu</span>
+        <span class="section-tag">5 Varieties</span>
       </div>
-
-      <div class="sec-head" style="margin-top:16px;">
-        <h2 class="sec-title">5 கேள்வி Mock Test</h2>
-        <span class="badge" id="qProgress">0 / 5 பதிலளிக்கப்பட்டது</span>
-      </div>
-
-      <div id="quizList"></div>
-
-      <div class="summary-box" id="summaryBox">
-        <div style="font-size:13px;font-weight:700;color:#475569;">உங்கள் மதிப்பெண்</div>
-        <div class="score-big" id="scoreText">0 / 5</div>
-        <div style="font-size:13px;margin-top:4px;color:#1e293b;">
-          இந்த விளக்கப் பாணி பிடித்திருந்தால் கீழே உங்கள் விவரங்களை அனுப்பி <b>PDF / Class</b> விவரம் கேளுங்கள்.
-        </div>
-      </div>
+      <div id="menu" class="menu-grid"></div>
     </section>
 
-    <section class="card" id="joinSection">
-      <div class="sec-head">
-        <h2 class="sec-title">Classic Reader கிளாஸில் சேர / PDF வாங்க</h2>
-        <span class="badge">WhatsApp Direct</span>
+    <section class="card" id="orderSection">
+      <div class="section-title">
+        <span>Place Order</span>
+        <span class="section-tag">WhatsApp + UPI</span>
       </div>
 
-      <div class="field">
-        <label>பெயர் <span class="req">*</span></label>
-        <input id="stuName" type="text" placeholder="உங்கள் முழுப் பெயர்" required />
+      <label for="tableInput">Table Number</label>
+      <input id="tableInput" type="text" placeholder="Table 1" />
+
+      <label for="payMode">Payment Method</label>
+      <select id="payMode" onchange="updatePaymentBox()">
+        <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+        <option value="Cash">Cash at Counter</option>
+      </select>
+
+      <div id="cart">உங்கள் கார்ட் காலியாக உள்ளது.</div>
+      <div class="total-row">
+        <span>Total</span>
+        <span id="totalText">₹0</span>
       </div>
 
-      <div class="field">
-        <label>போன் நம்பர் (WhatsApp — 10 இலக்கம்) <span class="req">*</span></label>
-        <input id="stuPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="எ.கா: 9876543210" required />
+      <div id="upiBox" class="upi-box" style="display:none;">
+        <div style="font-weight:800;color:#1e3a8a;">UPI Payment</div>
+        <div id="upiHint" style="font-size:13px;color:#1e40af;margin-top:4px;"></div>
+        <a id="upiPayLink" class="upi-btn" href="#">Pay via UPI App</a>
+        <div><img id="upiQrImg" class="qr-img" alt="UPI QR Code" /></div>
       </div>
 
-      <div class="field">
-        <label>ஈமெயில் ஐடி <span class="req">*</span></label>
-        <input id="stuEmail" type="email" placeholder="example@gmail.com" required />
-      </div>
-
-      <div class="field">
-        <label>நீங்கள் என்ன படித்திருக்கிறீர்கள்? (Qualification) <span class="req">*</span></label>
-        <input id="stuQual" type="text" placeholder="எ.கா: B.A English, B.Com, 12th, Diploma" required />
-      </div>
-
-      <div class="field">
-        <label>என்ன படிக்க ஆசைப்படுகிறீர்கள்? <span class="req">*</span></label>
-        <input id="stuGoal" type="text" placeholder="எ.கா: English Grammar, SSC Preparation, Notes" required />
-      </div>
-
-      <div class="field">
-        <label>எந்தத் தேர்வு எழுத ஆசைப்படுகிறீர்கள்? <span class="req">*</span></label>
-        <select id="stuExam" required>
-          <option value="">-- தேர்வைத் தேர்ந்தெடுக்கவும் --</option>
-          <option value="TNPSC Group 4">TNPSC Group 4</option>
-          <option value="TNPSC Group 2">TNPSC Group 2</option>
-          <option value="SSC CGL / CHSL / MTS">SSC CGL / CHSL / MTS</option>
-          <option value="Banking / Railways">Banking / Railways</option>
-          <option value="Other">மற்றவை</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>எந்த கோர்ஸ் எடுத்துப் படிக்கிறீர்கள்? <span class="req">*</span></label>
-        <select id="stuCourse" required>
-          <option value="">-- கோர்ஸைத் தேர்ந்தெடுக்கவும் --</option>
-          <option value="Classic Reader — English Grammar Notes PDF (₹199)">English Grammar Notes PDF (₹199)</option>
-          <option value="Classic Reader — SSC Strategy & Syllabus PDF (₹199)">SSC Strategy & Syllabus PDF (₹199)</option>
-          <option value="Classic Reader — Grammar + SSC Combo PDF (₹299)">Grammar + SSC Combo PDF (₹299)</option>
-          <option value="Classic Reader — 3-Month Mock Test & Class (₹499)">3-Month Mock Test & Class (₹499)</option>
-          <option value="Classic Reader — TNPSC Group 4 Study Pack">TNPSC Group 4 Study Pack</option>
-        </select>
-      </div>
-
-      <div class="err" id="formErr"></div>
-      <button class="wa-btn" type="button" onclick="sendToWhatsApp()">WhatsApp-ல் விவரம் அனுப்பி QR கேட்கவும்</button>
-      <div class="hint">
-        லிங்க் உங்கள் WhatsApp-க்குச் செல்லும். அங்கே பேசிய பிறகு QR/Scanner அனுப்பப்படும்; பேமெண்ட் முடிந்ததும் PDF / Test விவரங்கள் பகிரப்படும்.
-      </div>
+      <button id="submitBtn" class="submit-btn" onclick="submitOrder()">Submit & Send to WhatsApp</button>
+      <div id="statusMsg" class="msg"></div>
+      <div id="waBox"></div>
     </section>
   </main>
 
-  <script>
-    const WA_NUMBER = "916369150294";
-    // உங்கள் சொந்த விளக்கப் படம் இருந்தால் கீழே சேர்க்கவும் (எ.கா: "reader-sketch.jpg")
-    const VISUAL_CARD_IMG = "";
+  <div class="sticky-bar">
+    <div>
+      <div id="barCount" style="font-size:13px;color:#d1fae5;">0 items selected</div>
+      <div id="barTotal" style="font-size:17px;font-weight:800;">₹0</div>
+    </div>
+    <a href="#orderSection">Order Now</a>
+  </div>
 
-    const QUIZ = [
-      {
-        q: "1. ஆங்கில எழுத்துகளில் உயிரெழுத்துகள் (Vowels) எத்தனை?",
-        opts: ["4", "5", "6", "7"],
-        ans: 1,
-        note: "தமிழில் உயிரெழுத்துகள் போல, ஆங்கிலத்தில் a, e, i, o, u ஆகிய 5 எழுத்துகள் அடிப்படை ஒலிகள். வார்த்தை உருவாக இவை பெரும்பாலும் துணை நிற்கும்."
-      },
-      {
-        q: "2. திருக்குறளில் மொத்தம் எத்தனை அதிகாரங்கள் உள்ளன?",
-        opts: ["120", "133", "135", "108"],
-        ans: 1,
-        note: "133 அதிகாரங்கள், ஒவ்வொன்றிலும் 10 குறள் என மொத்தம் 1330 குறட்பாக்கள். எண்ணிக்கையை கதையோடு நினைவில் வைத்தால் குழப்பம் வராது."
-      },
-      {
-        q: "3. 'சிலப்பதிகாரம்' நூலை இயற்றியவர் யார்?",
-        opts: ["திருவள்ளுவர்", "கம்பர்", "இளங்கோவடிகள்", "சீத்தலைச் சாத்தனார்"],
-        ans: 2,
-        note: "ஐம்பெருங்காப்பியங்களில் முதன்மையானது சிலப்பதிகாரம்; இதை இயற்றியவர் இளங்கோவடிகள்."
-      },
-      {
-        q: "4. 200-ன் 15% என்பது எவ்வளவு?",
-        opts: ["20", "25", "30", "35"],
-        ans: 2,
-        note: "10% என்பது 20; மீதி 5% என்பது 10. இரண்டையும் கூட்டினால் 30 — ஃபார்முலா இல்லாமலேயே மனக்கணக்கில் போடலாம்."
-      },
-      {
-        q: "5. இந்திய அரசியலமைப்பில் அடிப்படை உரிமைகள் எந்தப் பகுதியில் உள்ளன?",
-        opts: ["பகுதி II", "பகுதி III", "பகுதி IV", "பகுதி V"],
-        ans: 1,
-        note: "பகுதி III (பிரிவு 12–35) அடிப்படை உரிமைகளைப் பேசுகிறது. குழப்பம் தவிர்க்க பகுதி எண்ணை தனியாக குறித்துப் படியுங்கள்."
-      }
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzvNek_4GV8iTBNNWfmVCA9kbfZeALg77y-lwIgeyG9_7RzOyNNnUlXyNdiG2WWq3j50g/exec";
+    const OWNER_WHATSAPP = "916369150294";
+    const OWNER_UPI_ID = "32413241567@ybl";
+    const MERCHANT_NAME = "Queen Nilgiris Cafe";
+
+    const MENU = [
+      { name: "மாதுளை", price: 40, emoji: "🍎", bg: "#ffe4e6", desc: "ஆன்டி-ஆக்ஸிடன்ட் நிறைந்த ஃப்ரெஷ் ஜூஸ்", img: "" },
+      { name: "ஆப்பிள்", price: 40, emoji: "🍏", bg: "#fee2e2", desc: "இனிப்பும் புத்துணர்ச்சியும் கலந்த ஜூஸ்", img: "" },
+      { name: "முலாம்பழம்", price: 20, emoji: "🍈", bg: "#fef3c7", desc: "உடல் சூட்டைத் தணிக்கும் குளிர் பானம்", img: "" },
+      { name: "பைனாப்பிள்", price: 30, emoji: "🍍", bg: "#fef9c3", desc: "புளிப்பும் சுவையும் நிறைந்த ஸ்பெஷல்", img: "" },
+      { name: "கிரேப்ஸ்", price: 30, emoji: "🍇", bg: "#f3e8ff", desc: "கருப்பு திராட்சை ஃப்ரெஷ் ஜூஸ்", img: "" }
     ];
 
-    let score = 0;
-    const answered = {};
+    const cart = {};
 
-    function renderQuiz() {
-      const el = document.getElementById("quizList");
-      el.innerHTML = QUIZ.map((item, qi) => `
-        <div class="q-card">
-          <p class="q-title">${item.q}</p>
-          ${item.opts.map((opt, oi) => `
-            <button class="opt" id="btn-${qi}-${oi}" onclick="choose(${qi}, ${oi})">${opt}</button>
-          `).join("")}
-          <div class="exp-box" id="exp-${qi}">
-            <div class="exp-status" id="status-${qi}"></div>
-            <div class="exp-note" id="note-${qi}"></div>
-            <img class="exp-img" id="img-${qi}" alt="Classic Reader விளக்கப் படம்" />
-          </div>
-        </div>
-      `).join("");
+    function initTableFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      document.getElementById("tableInput").value = params.get("table") || "Table 1";
     }
 
-    function choose(qi, oi) {
-      if (answered[qi]) return;
-      answered[qi] = true;
+    function getTotal() {
+      return Object.values(cart).reduce((sum, e) => sum + e.price * e.qty, 0);
+    }
 
-      const item = QUIZ[qi];
-      const isRight = oi === item.ans;
-      if (isRight) score++;
+    function renderThumb(item) {
+      if (item.img) return `<div class="thumb" style="background:${item.bg}"><img src="${item.img}" alt="${item.name}" /></div>`;
+      return `<div class="thumb" style="background:${item.bg}">${item.emoji}</div>`;
+    }
 
-      item.opts.forEach((_, idx) => {
-        const b = document.getElementById(`btn-${qi}-${idx}`);
-        b.disabled = true;
-        if (idx === item.ans) b.classList.add("ok");
-        else if (idx === oi && !isRight) b.classList.add("bad");
+    function renderMenu() {
+      const el = document.getElementById("menu");
+      el.innerHTML = MENU.map((item, idx) => {
+        const qty = cart[item.name]?.qty || 0;
+        const actionHtml = qty === 0
+          ? `<button class="add-btn" onclick="addItem(${idx})">+ Add</button>`
+          : `<div class="qty-box">
+               <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+               <span class="qty-val">${qty}</span>
+               <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+             </div>`;
+        return `
+          <div class="item-card">
+            ${renderThumb(item)}
+            <div class="item-info">
+              <p class="item-name">${item.name}</p>
+              <p class="item-desc">${item.desc}</p>
+              <span class="price-chip">₹${item.price}</span>
+            </div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addItem(idx) {
+      const item = MENU[idx];
+      if (!cart[item.name]) cart[item.name] = { name: item.name, price: item.price, qty: 0 };
+      cart[item.name].qty += 1;
+      renderMenu();
+      renderCart();
+    }
+
+    function changeQty(idx, delta) {
+      const item = MENU[idx];
+      if (!cart[item.name]) return;
+      cart[item.name].qty += delta;
+      if (cart[item.name].qty <= 0) delete cart[item.name];
+      renderMenu();
+      renderCart();
+    }
+
+    function buildUpiUrl(amount, note) {
+      const params = new URLSearchParams({
+        pa: OWNER_UPI_ID,
+        pn: MERCHANT_NAME,
+        am: String(amount),
+        cu: "INR",
+        tn: note
       });
+      return `upi://pay?${params.toString()}`;
+    }
 
-      const exp = document.getElementById(`exp-${qi}`);
-      const status = document.getElementById(`status-${qi}`);
-      const note = document.getElementById(`note-${qi}`);
-      const img = document.getElementById(`img-${qi}`);
+    function updatePaymentBox() {
+      const mode = document.getElementById("payMode").value;
+      const upiBox = document.getElementById("upiBox");
+      const total = getTotal();
 
-      exp.classList.add("show");
-      status.className = "exp-status " + (isRight ? "ok" : "bad");
-      status.textContent = isRight
-        ? "சரியான பதில்! (Green)"
-        : `தவறான பதில் (Red) — சரியான விடை: ${item.opts[item.ans]}`;
-      note.innerHTML = `<b>Classic Reader விளக்கம்:</b> ${item.note}`;
-
-      if (VISUAL_CARD_IMG) {
-        img.src = VISUAL_CARD_IMG;
-        img.style.display = "block";
+      if (mode !== "UPI" || total <= 0) {
+        upiBox.style.display = "none";
+        return;
       }
 
-      const count = Object.keys(answered).length;
-      document.getElementById("qProgress").textContent = `${count} / ${QUIZ.length} பதிலளிக்கப்பட்டது`;
-      document.getElementById("scoreText").textContent = `${score} / ${QUIZ.length}`;
+      const upiUrl = buildUpiUrl(total, MERCHANT_NAME);
+      const linkEl = document.getElementById("upiPayLink");
+      const hintEl = document.getElementById("upiHint");
+      const qrEl = document.getElementById("upiQrImg");
+
+      hintEl.textContent = `UPI ID: ${OWNER_UPI_ID} • Amount: ₹${total}`;
+      linkEl.href = upiUrl;
+      qrEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUrl)}`;
+      qrEl.style.display = "block";
+      upiBox.style.display = "block";
     }
 
-    function sendToWhatsApp() {
-      const err = document.getElementById("formErr");
-      const name = document.getElementById("stuName").value.trim();
-      const phone = document.getElementById("stuPhone").value.replace(/\D/g, "");
-      const email = document.getElementById("stuEmail").value.trim();
-      const qual = document.getElementById("stuQual").value.trim();
-      const goal = document.getElementById("stuGoal").value.trim();
-      const exam = document.getElementById("stuExam").value;
-      const course = document.getElementById("stuCourse").value;
+    function renderCart() {
+      const entries = Object.values(cart);
+      const cartEl = document.getElementById("cart");
+      const totalEl = document.getElementById("totalText");
+      const barCount = document.getElementById("barCount");
+      const barTotal = document.getElementById("barTotal");
 
-      if (!name) return (err.textContent = "தயவுசெய்து பெயரை உள்ளிடவும்.");
-      if (!/^\d{10}$/.test(phone)) return (err.textContent = "சரியான 10 இலக்க WhatsApp போன் நம்பரை உள்ளிடவும்.");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (err.textContent = "சரியான ஈமெயில் ஐடியை உள்ளிடவும்.");
-      if (!qual) return (err.textContent = "உங்கள் படிப்பு விவரத்தை (Qualification) நிரப்பவும்.");
-      if (!goal) return (err.textContent = "என்ன படிக்க ஆசைப்படுகிறீர்கள் என்பதை நிரப்பவும்.");
-      if (!exam) return (err.textContent = "எழுத விரும்பும் தேர்வைத் தேர்ந்தெடுக்கவும்.");
-      if (!course) return (err.textContent = "எந்த கோர்ஸ் எடுத்துப் படிக்கிறீர்கள் என்பதைத் தேர்ந்தெடுக்கவும்.");
+      if (entries.length === 0) {
+        cartEl.innerHTML = "உங்கள் கார்ட் காலியாக உள்ளது.";
+        totalEl.textContent = "₹0";
+        barCount.textContent = "0 items selected";
+        barTotal.textContent = "₹0";
+        updatePaymentBox();
+        return;
+      }
 
-      err.textContent = "";
-      const orderId = "CR-" + Math.floor(100000 + Math.random() * 900000);
-      const answeredCount = Object.keys(answered).length;
+      let total = 0;
+      let count = 0;
+      cartEl.innerHTML = entries.map(row => {
+        const lineTotal = row.price * row.qty;
+        total += lineTotal;
+        count += row.qty;
+        return `<div class="cart-row"><span>${row.name} × ${row.qty}</span><strong>₹${lineTotal}</strong></div>`;
+      }).join("");
 
-      const msg = [
-        `Classic Reader — புதிய விண்ணப்பம் (${orderId})`,
-        `எடுத்த கோர்ஸ்: ${course}`,
-        `பெயர்: ${name}`,
-        `போன் (WhatsApp): ${phone}`,
-        `ஈமெயில்: ${email}`,
-        `படிப்பு: ${qual}`,
-        `படிக்க விரும்புவது: ${goal}`,
-        `எக்ஸாம் இலக்கு: ${exam}`,
-        `5-கேள்வி டெஸ்ட் மதிப்பெண்: ${score} / ${QUIZ.length} (${answeredCount} பதிலளிக்கப்பட்டது)`,
-        `QR / Scanner அனுப்புங்கள்; பேமெண்ட் பேசி PDF / Test விவரம் பெறுகிறேன்.`
-      ].join("\n");
-
-      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
-      window.open(url, "_blank", "noopener");
+      totalEl.textContent = `₹${total}`;
+      barCount.textContent = `${count} item(s) selected`;
+      barTotal.textContent = `₹${total}`;
+      updatePaymentBox();
     }
 
-    renderQuiz();
+    function buildWhatsAppUrl(orderId, table, itemsText, total, time, payMode) {
+      const text =
+        `Queen Nilgiris Cafe - New Order\n` +
+        `Order ID: ${orderId}\n` +
+        `Table: ${table}\n` +
+        `Items: ${itemsText}\n` +
+        `Total: ₹${total}\n` +
+        `Payment: ${payMode}\n` +
+        `Time: ${time}`;
+      return `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
+    }
+
+    async function submitOrder() {
+      const entries = Object.values(cart);
+      const msgEl = document.getElementById("statusMsg");
+      const waBox = document.getElementById("waBox");
+      const btn = document.getElementById("submitBtn");
+
+      if (entries.length === 0) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "முதலில் ஏதாவது ஒரு ஜூஸை Add செய்யவும்.";
+        waBox.innerHTML = "";
+        return;
+      }
+
+      const table = (document.getElementById("tableInput").value || "Table 1").trim();
+      const payMode = document.getElementById("payMode").value;
+      const itemsText = entries.map(e => `${e.name} x${e.qty}`).join(", ");
+      const total = getTotal();
+      const orderId = "ORD-" + Math.floor(10000 + Math.random() * 90000);
+      const time = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+      btn.disabled = true;
+      msgEl.className = "msg";
+      msgEl.textContent = "Sending order...";
+      waBox.innerHTML = "";
+
+      try {
+        fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            id: orderId, table, items: itemsText, total, payment: payMode, time, status: "Pending"
+          })
+        }).catch(() => {});
+
+        const waUrl = buildWhatsAppUrl(orderId, table, itemsText, total, time, payMode);
+        msgEl.className = "msg";
+        msgEl.textContent = `Order sent! (${orderId})`;
+        waBox.innerHTML = `<a class="wa-btn" href="${waUrl}" target="_blank" rel="noopener">WhatsApp-ல் அனுப்பு</a>`;
+
+        Object.keys(cart).forEach(k => delete cart[k]);
+        renderMenu();
+        renderCart();
+        window.location.href = waUrl;
+      } catch (err) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Order அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    initTableFromQuery();
+    renderMenu();
+    renderCart();
   </script>
 </body>
 </html>
