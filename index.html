@@ -1,48 +1,9 @@
-import json
-import os
-import uuid
-from urllib.parse import quote
-from flask import Flask, redirect, render_template_string, request, url_for
-
-app = Flask(__name__)
-
-# ---- இங்கே எதை வேண்டுமானாலும் எடிட் செய்து கொள்ளலாம் ----
-SHOP_NAME = "Queen Nilgiris Cafe"
-WA_NUMBER = "916369150294"
-UPI_ID = "32413241567@ybl"
-DATA_FILE = "orders.json"
-
-TABLES = ["Table 1", "Table 2", "Table 3", "Table 4", "Takeaway"]
-
-MENU = [
-    {"id": "watermelon", "name": "தர்பூசணி (Watermelon)", "desc": "ஃப்ரெஷ் பழம் / ஜூஸ்", "price": 60},
-    {"id": "orange", "name": "ஆரஞ்சு (Orange)", "desc": "ஃப்ரெஷ் பழம் / ஜூஸ்", "price": 70},
-]
-# --------------------------------------------------------
-
-
-def load_orders():
-    if not os.path.exists(DATA_FILE):
-        return {}
-    try:
-        with open(DATA_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
-
-
-def save_orders(orders):
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(orders, f, ensure_ascii=False, indent=2)
-
-
-HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html lang="ta">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ shop_name }} — Order System</title>
+  <title>Queen Nilgiris Cafe — Order System</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -74,7 +35,7 @@ HTML_TEMPLATE = """
     .muted { color: var(--muted); font-size: 14px; }
     .field { margin-top: 14px; }
     label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
-    select, input {
+    select {
       width: 100%;
       padding: 11px 12px;
       border-radius: 12px;
@@ -91,14 +52,14 @@ HTML_TEMPLATE = """
       border-bottom: 1px solid #f1f5f9;
     }
     .menu-row:last-child { border-bottom: none; }
-    .price { font-weight: 800; color: var(--green); font-size: 16px; }
+    .price { font-weight: 800; color: var(--green); font-size: 16px; text-align: right; }
     .qty-box { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
     .qbtn {
       width: 34px; height: 34px; border-radius: 10px;
       border: 1px solid #cbd5e1; background: #fff;
       font-size: 18px; font-weight: 800; cursor: pointer;
     }
-    .qval { width: 48px; text-align: center; font-weight: 800; padding: 6px; }
+    .qval { min-width: 32px; text-align: center; font-weight: 800; }
     .btn {
       display: inline-block; text-align: center; text-decoration: none;
       border: none; border-radius: 12px; padding: 13px 18px;
@@ -115,56 +76,43 @@ HTML_TEMPLATE = """
       margin-top: 12px; padding: 12px; border-radius: 12px;
       background: #eff6ff; border: 1px solid #bfdbfe; font-size: 14px;
     }
-    .err { color: #b91c1c; font-weight: 700; font-size: 14px; margin-top: 10px; }
+    .err { color: #b91c1c; font-weight: 700; font-size: 14px; margin-top: 10px; min-height: 18px; }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
     .hist-item {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px;
     }
     .hist-item:last-child { border-bottom: none; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <h1>{{ shop_name }}</h1>
+      <h1 id="shopTitle">Queen Nilgiris Cafe</h1>
       <div class="muted">தர்பூசணி & ஆரஞ்சு — Table → WhatsApp Order → Payment → Order Completed</div>
     </div>
 
-    {% if not order %}
-    <form method="post" action="{{ url_for('create_order') }}" class="card" onsubmit="return checkForm()">
+    <div id="orderFormView" class="card">
       <div class="field">
         <label>Table / Mode</label>
-        <select name="table_no">
-          {% for t in tables %}
-          <option value="{{ t }}">{{ t }}</option>
-          {% endfor %}
+        <select id="tableNo">
+          <option value="Table 1">Table 1</option>
+          <option value="Table 2">Table 2</option>
+          <option value="Table 3">Table 3</option>
+          <option value="Table 4">Table 4</option>
+          <option value="Takeaway">Takeaway</option>
         </select>
       </div>
 
       <div class="field">
         <label>Menu</label>
-        {% for item in menu %}
-        <div class="menu-row">
-          <div>
-            <div><strong>{{ item.name }}</strong></div>
-            <div class="muted">{{ item.desc }}</div>
-          </div>
-          <div style="text-align:right;">
-            <div class="price">₹{{ item.price }}</div>
-            <div class="qty-box">
-              <button type="button" class="qbtn" onclick="stepQty('{{ item.id }}', -1)">-</button>
-              <input id="q_{{ item.id }}" class="qval" type="number" name="qty_{{ item.id }}" min="0" value="0" readonly />
-              <button type="button" class="qbtn" onclick="stepQty('{{ item.id }}', 1)">+</button>
-            </div>
-          </div>
-        </div>
-        {% endfor %}
+        <div id="menuList"></div>
       </div>
 
       <div class="field">
         <label>Payment Method</label>
-        <select name="payment_mode">
+        <select id="paymentMode">
           <option value="UPI / Soundbox QR">UPI / Soundbox QR</option>
           <option value="Cash">Cash</option>
         </select>
@@ -172,170 +120,193 @@ HTML_TEMPLATE = """
 
       <div id="errBox" class="err"></div>
       <div class="actions">
-        <button type="submit" class="btn btn-green">Submit & Continue to Payment</button>
+        <button type="button" class="btn btn-green" onclick="submitOrder()">Submit & Continue to Payment</button>
       </div>
-    </form>
-
-    {% if recent_orders %}
-    <div class="card">
-      <h3>சமீபத்திய ஆர்டர்கள்</h3>
-      {% for o in recent_orders %}
-      <div class="hist-item">
-        <div>
-          <strong>{{ o.table_no }}</strong> · {{ o.order_id }} · ₹{{ o.total }}
-        </div>
-        <div>
-          <span class="badge">{{ o.status }}</span>
-          <a href="{{ url_for('view_order', order_id=o.order_id) }}" style="margin-left:8px;">பார்</a>
-        </div>
-      </div>
-      {% endfor %}
     </div>
-    {% endif %}
 
-    {% else %}
-    <div class="card">
-      <span class="badge">{{ order.status }}</span>
-      <h2 style="margin-top:10px;">{{ order.table_no }} — {{ order.order_id }}</h2>
-      <p class="muted">Payment: <strong>{{ order.payment_mode }}</strong> · Total: <strong>₹{{ order.total }}</strong></p>
+    <div id="recentCard" class="card hidden">
+      <h3>சமீபத்திய ஆர்டர்கள்</h3>
+      <div id="recentList"></div>
+    </div>
+
+    <div id="receiptView" class="card hidden">
+      <span class="badge" id="rStatus">Pending Payment</span>
+      <h2 style="margin-top:10px;" id="rTitle"></h2>
+      <p class="muted" id="rMeta"></p>
       <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
-      {% for line in order.items %}
-        <div style="padding:4px 0;">{{ line }}</div>
-      {% endfor %}
-
-      {% if order.payment_mode != "Cash" %}
-      <div class="qr-box">
-        உங்கள் கடை <strong>Merchant QR / Soundbox</strong>-ல் <strong>₹{{ order.total }}</strong> செலுத்தவும்.<br/>
-        UPI ID: <code>{{ upi_id }}</code>
-      </div>
-      {% else %}
-      <div class="qr-box">
-        கவுண்டரில் <strong>₹{{ order.total }}</strong> Cash செலுத்தவும்.
-      </div>
-      {% endif %}
-
+      <div id="rItems"></div>
+      <div class="qr-box" id="rPayBox"></div>
       <div class="actions">
-        <a class="btn btn-navy" href="{{ wa_url }}" target="_blank" rel="noopener">WhatsApp-ல் ஆர்டர் அனுப்பு</a>
-        {% if order.status != "Order Completed" %}
-        <form method="post" action="{{ url_for('complete_order', order_id=order.order_id) }}" style="margin:0;flex:1;">
-          <button type="submit" class="btn btn-green">Mark Order Completed</button>
-        </form>
-        {% endif %}
+        <a id="rWaBtn" class="btn btn-navy" href="#" target="_blank" rel="noopener">WhatsApp-ல் ஆர்டர் அனுப்பு</a>
+        <button id="rCompleteBtn" type="button" class="btn btn-green" style="flex:1;" onclick="completeCurrentOrder()">Mark Order Completed</button>
       </div>
       <div style="margin-top:14px;">
-        <a href="{{ url_for('home') }}">← புதிய ஆர்டர்</a>
+        <a href="#" onclick="showHome(); return false;">← புதிய ஆர்டர்</a>
       </div>
     </div>
-    {% endif %}
   </div>
 
   <script>
-    const ITEM_IDS = [{% for item in menu %}"{{ item.id }}"{% if not loop.last %}, {% endif %}{% endfor %}];
-    function stepQty(id, delta) {
-      const inp = document.getElementById("q_" + id);
-      inp.value = Math.max(0, (parseInt(inp.value || "0", 10) || 0) + delta);
+    const SHOP_NAME = "Queen Nilgiris Cafe";
+    const WA_NUMBER = "916369150294";
+    const UPI_ID = "32413241567@ybl";
+    const STORAGE_KEY = "qn_cafe_orders_v1";
+
+    const MENU = [
+      { id: "watermelon", name: "தர்பூசணி (Watermelon)", desc: "ஃப்ரெஷ் பழம் / ஜூஸ்", price: 60 },
+      { id: "orange", name: "ஆரஞ்சு (Orange)", desc: "ஃப்ரெஷ் பழம் / ஜூஸ்", price: 70 }
+    ];
+
+    const qty = {};
+    let currentOrderId = null;
+
+    function loadOrders() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
     }
-    function checkForm() {
-      let totalQty = 0;
-      ITEM_IDS.forEach(id => {
-        totalQty += parseInt(document.getElementById("q_" + id).value || "0", 10) || 0;
-      });
+
+    function saveOrders(data) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+      catch {}
+    }
+
+    function renderMenu() {
+      document.getElementById("shopTitle").textContent = SHOP_NAME;
+      const el = document.getElementById("menuList");
+      el.innerHTML = MENU.map(item => `
+        <div class="menu-row">
+          <div>
+            <div><strong>${item.name}</strong></div>
+            <div class="muted">${item.desc}</div>
+          </div>
+          <div>
+            <div class="price">₹${item.price}</div>
+            <div class="qty-box">
+              <button type="button" class="qbtn" onclick="stepQty('${item.id}', -1)">-</button>
+              <span class="qval" id="q_${item.id}">${qty[item.id] || 0}</span>
+              <button type="button" class="qbtn" onclick="stepQty('${item.id}', 1)">+</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function stepQty(id, delta) {
+      qty[id] = Math.max(0, (qty[id] || 0) + delta);
+      document.getElementById("q_" + id).textContent = qty[id];
+    }
+
+    function submitOrder() {
       const err = document.getElementById("errBox");
-      if (totalQty <= 0) {
+      const items = [];
+      let total = 0;
+
+      MENU.forEach(item => {
+        const q = qty[item.id] || 0;
+        if (q > 0) {
+          const sub = q * item.price;
+          total += sub;
+          items.push(`• ${item.name} x${q} = ₹${sub}`);
+        }
+      });
+
+      if (!items.length) {
         err.textContent = "தர்பூசணி அல்லது ஆரஞ்சு — குறைந்தது ஒன்றையாவது (+) சேர்க்கவும்.";
-        return false;
+        return;
       }
       err.textContent = "";
-      return true;
+
+      const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
+      const order = {
+        order_id: orderId,
+        table_no: document.getElementById("tableNo").value,
+        payment_mode: document.getElementById("paymentMode").value,
+        items,
+        total,
+        status: "Pending Payment"
+      };
+
+      const orders = loadOrders();
+      orders[orderId] = order;
+      saveOrders(orders);
+      openOrder(orderId);
     }
+
+    function openOrder(orderId) {
+      const orders = loadOrders();
+      const order = orders[orderId];
+      if (!order) return;
+      currentOrderId = orderId;
+
+      document.getElementById("orderFormView").classList.add("hidden");
+      document.getElementById("recentCard").classList.add("hidden");
+      document.getElementById("receiptView").classList.remove("hidden");
+
+      document.getElementById("rStatus").textContent = order.status;
+      document.getElementById("rTitle").textContent = `${order.table_no} — ${order.order_id}`;
+      document.getElementById("rMeta").innerHTML = `Payment: <strong>${order.payment_mode}</strong> · Total: <strong>₹${order.total}</strong>`;
+      document.getElementById("rItems").innerHTML = order.items.map(line => `<div style="padding:4px 0;">${line}</div>`).join("");
+
+      const payBox = document.getElementById("rPayBox");
+      if (order.payment_mode === "Cash") {
+        payBox.innerHTML = `கவுண்டரில் <strong>₹${order.total}</strong> Cash செலுத்தவும்.`;
+      } else {
+        payBox.innerHTML = `உங்கள் கடை <strong>Merchant QR / Soundbox</strong>-ல் <strong>₹${order.total}</strong> செலுத்தவும்.<br/>UPI ID: <code>${UPI_ID}</code>`;
+      }
+
+      const msg = [
+        `புதிய ஆர்டர் (${order.order_id})`,
+        `டேபிள்: ${order.table_no}`,
+        `பேமெண்ட்: ${order.payment_mode}`,
+        ...order.items,
+        `மொத்தம்: ₹${order.total}`,
+        `நிலை: ${order.status}`
+      ].join("\n");
+      document.getElementById("rWaBtn").href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+      document.getElementById("rCompleteBtn").style.display = order.status === "Order Completed" ? "none" : "inline-block";
+    }
+
+    function completeCurrentOrder() {
+      if (!currentOrderId) return;
+      const orders = loadOrders();
+      if (!orders[currentOrderId]) return;
+      orders[currentOrderId].status = "Order Completed";
+      saveOrders(orders);
+      openOrder(currentOrderId);
+    }
+
+    function renderRecent() {
+      const orders = loadOrders();
+      const list = Object.values(orders).reverse().slice(0, 5);
+      const card = document.getElementById("recentCard");
+      const el = document.getElementById("recentList");
+      if (!list.length) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      el.innerHTML = list.map(o => `
+        <div class="hist-item">
+          <div><strong>${o.table_no}</strong> · ${o.order_id} · ₹${o.total}</div>
+          <div>
+            <span class="badge">${o.status}</span>
+            <a href="#" onclick="openOrder('${o.order_id}'); return false;" style="margin-left:8px;">பார்</a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function showHome() {
+      currentOrderId = null;
+      MENU.forEach(item => { qty[item.id] = 0; });
+      renderMenu();
+      document.getElementById("receiptView").classList.add("hidden");
+      document.getElementById("orderFormView").classList.remove("hidden");
+      renderRecent();
+    }
+
+    renderMenu();
+    renderRecent();
   </script>
 </body>
 </html>
-"""
-
-
-@app.get("/")
-def home():
-    orders = load_orders()
-    recent_orders = list(reversed(list(orders.values())))[:5]
-    return render_template_string(
-        HTML_TEMPLATE,
-        shop_name=SHOP_NAME,
-        tables=TABLES,
-        menu=MENU,
-        order=None,
-        recent_orders=recent_orders,
-    )
-
-
-@app.post("/order")
-def create_order():
-    table_no = request.form.get("table_no", "Table 1")
-    payment_mode = request.form.get("payment_mode", "UPI / Soundbox QR")
-
-    items = []
-    total = 0
-    for item in MENU:
-        raw = request.form.get(f"qty_{item['id']}", "0")
-        qty = max(0, int(raw) if str(raw).isdigit() else 0)
-        if qty > 0:
-            sub = qty * item["price"]
-            total += sub
-            items.append(f"• {item['name']} x{qty} = ₹{sub}")
-
-    if not items:
-        return redirect(url_for("home"))
-
-    order_id = "ORD-" + uuid.uuid4().hex[:6].upper()
-    orders = load_orders()
-    orders[order_id] = {
-        "order_id": order_id,
-        "table_no": table_no,
-        "payment_mode": payment_mode,
-        "items": items,
-        "total": total,
-        "status": "Pending Payment",
-    }
-    save_orders(orders)
-    return redirect(url_for("view_order", order_id=order_id))
-
-
-@app.get("/order/<order_id>")
-def view_order(order_id):
-    orders = load_orders()
-    order = orders.get(order_id)
-    if not order:
-        return redirect(url_for("home"))
-
-    msg = "\n".join([
-        f"புதிய ஆர்டர் ({order['order_id']})",
-        f"டேபிள்: {order['table_no']}",
-        f"பேமெண்ட்: {order['payment_mode']}",
-        *order["items"],
-        f"மொத்தம்: ₹{order['total']}",
-        f"நிலை: {order['status']}",
-    ])
-    wa_url = f"https://wa.me/{WA_NUMBER}?text={quote(msg)}"
-    return render_template_string(
-        HTML_TEMPLATE,
-        shop_name=SHOP_NAME,
-        tables=TABLES,
-        menu=MENU,
-        order=order,
-        upi_id=UPI_ID,
-        wa_url=wa_url,
-        recent_orders=[],
-    )
-
-
-@app.post("/order/<order_id>/complete")
-def complete_order(order_id):
-    orders = load_orders()
-    if order_id in orders:
-        orders[order_id]["status"] = "Order Completed"
-        save_orders(orders)
-    return redirect(url_for("view_order", order_id=order_id))
-
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
