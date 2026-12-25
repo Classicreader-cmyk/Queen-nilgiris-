@@ -1,528 +1,341 @@
+import json
+import os
+import uuid
+from urllib.parse import quote
+from flask import Flask, redirect, render_template_string, request, url_for
+
+app = Flask(__name__)
+
+# ---- இங்கே எதை வேண்டுமானாலும் எடிட் செய்து கொள்ளலாம் ----
+SHOP_NAME = "Queen Nilgiris Cafe"
+WA_NUMBER = "916369150294"
+UPI_ID = "32413241567@ybl"
+DATA_FILE = "orders.json"
+
+TABLES = ["Table 1", "Table 2", "Table 3", "Table 4", "Takeaway"]
+
+MENU = [
+    {"id": "watermelon", "name": "தர்பூசணி (Watermelon)", "desc": "ஃப்ரெஷ் பழம் / ஜூஸ்", "price": 60},
+    {"id": "orange", "name": "ஆரஞ்சு (Orange)", "desc": "ஃப்ரெஷ் பழம் / ஜூஸ்", "price": 70},
+]
+# --------------------------------------------------------
+
+
+def load_orders():
+    if not os.path.exists(DATA_FILE):
+        return {}
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_orders(orders):
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(orders, f, ensure_ascii=False, indent=2)
+
+
+HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html lang="ta">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Queen Nilgiris Cafe - Fresh Juice Menu</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <title>{{ shop_name }} — Order System</title>
   <style>
     :root {
-      --bg: #f6f8f4;
+      --bg: #f8fafc;
       --card: #ffffff;
-      --ink: #16221b;
-      --muted: #5c6d63;
-      --green: #0f766e;
-      --green-dark: #064e3b;
-      --wa: #16a34a;
-      --upi: #1d4ed8;
-      --ring: rgba(15, 118, 110, 0.16);
+      --ink: #0f172a;
+      --muted: #475569;
+      --green: #16a34a;
+      --navy: #0f172a;
+      --border: #e2e8f0;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      font-family: 'Noto Sans Tamil', 'Poppins', sans-serif;
-      background:
-        radial-gradient(circle at 10% 0%, #dcfce7 0%, transparent 40%),
-        radial-gradient(circle at 95% 10%, #fef3c7 0%, transparent 42%),
-        var(--bg);
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
       color: var(--ink);
-      padding-bottom: 115px;
+      padding: 16px;
     }
-
-    .hero {
-      background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #15803d 100%);
-      color: #fff;
-      padding: 26px 18px 34px;
-      border-bottom-left-radius: 28px;
-      border-bottom-right-radius: 28px;
-      box-shadow: 0 12px 28px rgba(6, 78, 59, 0.22);
-    }
-
-    .hero-inner { max-width: 680px; margin: 0 auto; }
-
-    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-
-    .pill {
-      background: rgba(255, 255, 255, 0.16);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    h1 { margin: 0; font-size: 28px; font-weight: 800; }
-    .subtitle { margin: 6px 0 0; color: #d1fae5; font-size: 14px; }
-
-    .container { max-width: 680px; margin: -14px auto 0; padding: 0 14px; }
-
+    .wrap { max-width: 720px; margin: 0 auto; }
     .card {
       background: var(--card);
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-      border: 1px solid rgba(15, 118, 110, 0.08);
-    }
-
-    .section-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 0 0 14px;
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .section-tag {
-      font-size: 12px;
-      background: #ecfdf5;
-      color: #047857;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-
-    .item-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px;
-      border-radius: 16px;
-      background: #fafafa;
-      border: 1px solid #eef2f0;
-    }
-
-    .thumb {
-      width: 72px;
-      height: 72px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 34px;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    .thumb img { width: 100%; height: 100%; object-fit: cover; }
-
-    .item-info { flex: 1; min-width: 0; }
-    .item-name { font-size: 17px; font-weight: 800; margin: 0; }
-    .item-desc { font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
-
-    .price-chip {
-      display: inline-block;
-      font-weight: 800;
-      font-size: 14px;
-      color: var(--green-dark);
-      background: #dcfce7;
-      padding: 2px 10px;
-      border-radius: 999px;
-    }
-
-    .qty-box { display: flex; align-items: center; gap: 6px; }
-
-    .add-btn {
-      background: linear-gradient(135deg, #16a34a, #0f766e);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .qty-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .qty-val { min-width: 22px; text-align: center; font-weight: 800; }
-
-    label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
-
-    input, select {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #d1d5db;
-      font-size: 15px;
-      outline: none;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
       margin-bottom: 14px;
-      background: #fff;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
     }
-
-    input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 4px var(--ring); }
-
-    .cart-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #e5e7eb; font-size: 14px; }
-    .total-row { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; margin-top: 12px; }
-
-    .upi-box {
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 16px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-    }
-
-    .upi-btn {
-      display: inline-block;
-      margin-top: 8px;
-      background: var(--upi);
-      color: #fff;
-      text-decoration: none;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 14px;
-    }
-
-    .qr-img {
-      margin-top: 12px;
-      width: 180px;
-      height: 180px;
-      border-radius: 12px;
-      background: #fff;
-      padding: 8px;
-      border: 1px solid #dbeafe;
-      display: none;
-    }
-
-    .submit-btn {
+    h1, h2, h3 { margin: 0 0 6px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .field { margin-top: 14px; }
+    label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+    select, input {
       width: 100%;
-      margin-top: 14px;
-      background: linear-gradient(135deg, #15803d, #16a34a);
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; }
-    .msg { margin-top: 12px; font-weight: 700; color: #065f46; }
-    .err { color: #b91c1c; }
-
-    .wa-btn {
-      display: inline-block;
-      margin-top: 10px;
-      background: var(--wa);
-      color: #fff;
-      text-decoration: none;
-      padding: 11px 16px;
+      padding: 11px 12px;
       border-radius: 12px;
-      font-weight: 800;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      background: #fff;
     }
-
-    .sticky-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(6, 78, 59, 0.96);
-      color: #fff;
-      padding: 12px 16px;
+    .menu-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      z-index: 20;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
     }
-
-    .sticky-bar a {
-      background: #fbbf24;
-      color: #111827;
-      text-decoration: none;
-      font-weight: 800;
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-size: 14px;
+    .menu-row:last-child { border-bottom: none; }
+    .price { font-weight: 800; color: var(--green); font-size: 16px; }
+    .qty-box { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .qbtn {
+      width: 34px; height: 34px; border-radius: 10px;
+      border: 1px solid #cbd5e1; background: #fff;
+      font-size: 18px; font-weight: 800; cursor: pointer;
     }
+    .qval { width: 48px; text-align: center; font-weight: 800; padding: 6px; }
+    .btn {
+      display: inline-block; text-align: center; text-decoration: none;
+      border: none; border-radius: 12px; padding: 13px 18px;
+      font-size: 15px; font-weight: 800; cursor: pointer; color: #fff;
+    }
+    .btn-green { background: var(--green); width: 100%; }
+    .btn-navy { background: var(--navy); }
+    .badge {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 800;
+      background: #dcfce7; color: #166534;
+    }
+    .qr-box {
+      margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: #eff6ff; border: 1px solid #bfdbfe; font-size: 14px;
+    }
+    .err { color: #b91c1c; font-weight: 700; font-size: 14px; margin-top: 10px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .hist-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px;
+    }
+    .hist-item:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-inner">
-      <div class="badge-row">
-        <span class="pill">100% Fresh Fruit</span>
-        <span class="pill">UPI Ready</span>
-        <span class="pill">Instant WhatsApp Order</span>
-      </div>
-      <h1>Queen Nilgiris Cafe</h1>
-      <p class="subtitle">குளிர்ச்சியான ஃப்ரெஷ் ஜூஸ் மெனு — டேபிளில் இருந்தே ஆர்டர் & UPI பேமெண்ட்</p>
+  <div class="wrap">
+    <div class="card">
+      <h1>{{ shop_name }}</h1>
+      <div class="muted">தர்பூசணி & ஆரஞ்சு — Table → WhatsApp Order → Payment → Order Completed</div>
     </div>
-  </header>
 
-  <main class="container">
-    <section class="card">
-      <div class="section-title">
-        <span>Fresh Juice Menu</span>
-        <span class="section-tag">5 Varieties</span>
-      </div>
-      <div id="menu" class="menu-grid"></div>
-    </section>
-
-    <section class="card" id="orderSection">
-      <div class="section-title">
-        <span>Place Order</span>
-        <span class="section-tag">WhatsApp + UPI</span>
+    {% if not order %}
+    <form method="post" action="{{ url_for('create_order') }}" class="card" onsubmit="return checkForm()">
+      <div class="field">
+        <label>Table / Mode</label>
+        <select name="table_no">
+          {% for t in tables %}
+          <option value="{{ t }}">{{ t }}</option>
+          {% endfor %}
+        </select>
       </div>
 
-      <label for="tableInput">Table Number</label>
-      <input id="tableInput" type="text" placeholder="Table 1" />
-
-      <label for="payMode">Payment Method</label>
-      <select id="payMode" onchange="updatePaymentBox()">
-        <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
-        <option value="Cash">Cash at Counter</option>
-      </select>
-
-      <div id="cart">உங்கள் கார்ட் காலியாக உள்ளது.</div>
-      <div class="total-row">
-        <span>Total</span>
-        <span id="totalText">₹0</span>
+      <div class="field">
+        <label>Menu</label>
+        {% for item in menu %}
+        <div class="menu-row">
+          <div>
+            <div><strong>{{ item.name }}</strong></div>
+            <div class="muted">{{ item.desc }}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="price">₹{{ item.price }}</div>
+            <div class="qty-box">
+              <button type="button" class="qbtn" onclick="stepQty('{{ item.id }}', -1)">-</button>
+              <input id="q_{{ item.id }}" class="qval" type="number" name="qty_{{ item.id }}" min="0" value="0" readonly />
+              <button type="button" class="qbtn" onclick="stepQty('{{ item.id }}', 1)">+</button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
       </div>
 
-      <div id="upiBox" class="upi-box" style="display:none;">
-        <div style="font-weight:800;color:#1e3a8a;">UPI Payment</div>
-        <div id="upiHint" style="font-size:13px;color:#1e40af;margin-top:4px;"></div>
-        <a id="upiPayLink" class="upi-btn" href="#">Pay via UPI App</a>
-        <div><img id="upiQrImg" class="qr-img" alt="UPI QR Code" /></div>
+      <div class="field">
+        <label>Payment Method</label>
+        <select name="payment_mode">
+          <option value="UPI / Soundbox QR">UPI / Soundbox QR</option>
+          <option value="Cash">Cash</option>
+        </select>
       </div>
 
-      <button id="submitBtn" class="submit-btn" onclick="submitOrder()">Submit & Send to WhatsApp</button>
-      <div id="statusMsg" class="msg"></div>
-      <div id="waBox"></div>
-    </section>
-  </main>
+      <div id="errBox" class="err"></div>
+      <div class="actions">
+        <button type="submit" class="btn btn-green">Submit & Continue to Payment</button>
+      </div>
+    </form>
 
-  <div class="sticky-bar">
-    <div>
-      <div id="barCount" style="font-size:13px;color:#d1fae5;">0 items selected</div>
-      <div id="barTotal" style="font-size:17px;font-weight:800;">₹0</div>
+    {% if recent_orders %}
+    <div class="card">
+      <h3>சமீபத்திய ஆர்டர்கள்</h3>
+      {% for o in recent_orders %}
+      <div class="hist-item">
+        <div>
+          <strong>{{ o.table_no }}</strong> · {{ o.order_id }} · ₹{{ o.total }}
+        </div>
+        <div>
+          <span class="badge">{{ o.status }}</span>
+          <a href="{{ url_for('view_order', order_id=o.order_id) }}" style="margin-left:8px;">பார்</a>
+        </div>
+      </div>
+      {% endfor %}
     </div>
-    <a href="#orderSection">Order Now</a>
+    {% endif %}
+
+    {% else %}
+    <div class="card">
+      <span class="badge">{{ order.status }}</span>
+      <h2 style="margin-top:10px;">{{ order.table_no }} — {{ order.order_id }}</h2>
+      <p class="muted">Payment: <strong>{{ order.payment_mode }}</strong> · Total: <strong>₹{{ order.total }}</strong></p>
+      <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+      {% for line in order.items %}
+        <div style="padding:4px 0;">{{ line }}</div>
+      {% endfor %}
+
+      {% if order.payment_mode != "Cash" %}
+      <div class="qr-box">
+        உங்கள் கடை <strong>Merchant QR / Soundbox</strong>-ல் <strong>₹{{ order.total }}</strong> செலுத்தவும்.<br/>
+        UPI ID: <code>{{ upi_id }}</code>
+      </div>
+      {% else %}
+      <div class="qr-box">
+        கவுண்டரில் <strong>₹{{ order.total }}</strong> Cash செலுத்தவும்.
+      </div>
+      {% endif %}
+
+      <div class="actions">
+        <a class="btn btn-navy" href="{{ wa_url }}" target="_blank" rel="noopener">WhatsApp-ல் ஆர்டர் அனுப்பு</a>
+        {% if order.status != "Order Completed" %}
+        <form method="post" action="{{ url_for('complete_order', order_id=order.order_id) }}" style="margin:0;flex:1;">
+          <button type="submit" class="btn btn-green">Mark Order Completed</button>
+        </form>
+        {% endif %}
+      </div>
+      <div style="margin-top:14px;">
+        <a href="{{ url_for('home') }}">← புதிய ஆர்டர்</a>
+      </div>
+    </div>
+    {% endif %}
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzvNek_4GV8iTBNNWfmVCA9kbfZeALg77y-lwIgeyG9_7RzOyNNnUlXyNdiG2WWq3j50g/exec";
-    const OWNER_WHATSAPP = "916369150294";
-    const OWNER_UPI_ID = "32413241567@ybl";
-    const MERCHANT_NAME = "Queen Nilgiris Cafe";
-
-    const MENU = [
-      { name: "மாதுளை", price: 40, emoji: "🍎", bg: "#ffe4e6", desc: "ஆன்டி-ஆக்ஸிடன்ட் நிறைந்த ஃப்ரெஷ் ஜூஸ்", img: "" },
-      { name: "ஆப்பிள்", price: 40, emoji: "🍏", bg: "#fee2e2", desc: "இனிப்பும் புத்துணர்ச்சியும் கலந்த ஜூஸ்", img: "" },
-      { name: "முலாம்பழம்", price: 20, emoji: "🍈", bg: "#fef3c7", desc: "உடல் சூட்டைத் தணிக்கும் குளிர் பானம்", img: "" },
-      { name: "பைனாப்பிள்", price: 30, emoji: "🍍", bg: "#fef9c3", desc: "புளிப்பும் சுவையும் நிறைந்த ஸ்பெஷல்", img: "" },
-      { name: "கிரேப்ஸ்", price: 30, emoji: "🍇", bg: "#f3e8ff", desc: "கருப்பு திராட்சை ஃப்ரெஷ் ஜூஸ்", img: "" }
-    ];
-
-    const cart = {};
-
-    function initTableFromQuery() {
-      const params = new URLSearchParams(window.location.search);
-      document.getElementById("tableInput").value = params.get("table") || "Table 1";
+    const ITEM_IDS = [{% for item in menu %}"{{ item.id }}"{% if not loop.last %}, {% endif %}{% endfor %}];
+    function stepQty(id, delta) {
+      const inp = document.getElementById("q_" + id);
+      inp.value = Math.max(0, (parseInt(inp.value || "0", 10) || 0) + delta);
     }
-
-    function getTotal() {
-      return Object.values(cart).reduce((sum, e) => sum + e.price * e.qty, 0);
-    }
-
-    function renderThumb(item) {
-      if (item.img) return `<div class="thumb" style="background:${item.bg}"><img src="${item.img}" alt="${item.name}" /></div>`;
-      return `<div class="thumb" style="background:${item.bg}">${item.emoji}</div>`;
-    }
-
-    function renderMenu() {
-      const el = document.getElementById("menu");
-      el.innerHTML = MENU.map((item, idx) => {
-        const qty = cart[item.name]?.qty || 0;
-        const actionHtml = qty === 0
-          ? `<button class="add-btn" onclick="addItem(${idx})">+ Add</button>`
-          : `<div class="qty-box">
-               <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
-               <span class="qty-val">${qty}</span>
-               <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
-             </div>`;
-        return `
-          <div class="item-card">
-            ${renderThumb(item)}
-            <div class="item-info">
-              <p class="item-name">${item.name}</p>
-              <p class="item-desc">${item.desc}</p>
-              <span class="price-chip">₹${item.price}</span>
-            </div>
-            ${actionHtml}
-          </div>
-        `;
-      }).join("");
-    }
-
-    function addItem(idx) {
-      const item = MENU[idx];
-      if (!cart[item.name]) cart[item.name] = { name: item.name, price: item.price, qty: 0 };
-      cart[item.name].qty += 1;
-      renderMenu();
-      renderCart();
-    }
-
-    function changeQty(idx, delta) {
-      const item = MENU[idx];
-      if (!cart[item.name]) return;
-      cart[item.name].qty += delta;
-      if (cart[item.name].qty <= 0) delete cart[item.name];
-      renderMenu();
-      renderCart();
-    }
-
-    function buildUpiUrl(amount, note) {
-      const params = new URLSearchParams({
-        pa: OWNER_UPI_ID,
-        pn: MERCHANT_NAME,
-        am: String(amount),
-        cu: "INR",
-        tn: note
+    function checkForm() {
+      let totalQty = 0;
+      ITEM_IDS.forEach(id => {
+        totalQty += parseInt(document.getElementById("q_" + id).value || "0", 10) || 0;
       });
-      return `upi://pay?${params.toString()}`;
-    }
-
-    function updatePaymentBox() {
-      const mode = document.getElementById("payMode").value;
-      const upiBox = document.getElementById("upiBox");
-      const total = getTotal();
-
-      if (mode !== "UPI" || total <= 0) {
-        upiBox.style.display = "none";
-        return;
+      const err = document.getElementById("errBox");
+      if (totalQty <= 0) {
+        err.textContent = "தர்பூசணி அல்லது ஆரஞ்சு — குறைந்தது ஒன்றையாவது (+) சேர்க்கவும்.";
+        return false;
       }
-
-      const upiUrl = buildUpiUrl(total, MERCHANT_NAME);
-      const linkEl = document.getElementById("upiPayLink");
-      const hintEl = document.getElementById("upiHint");
-      const qrEl = document.getElementById("upiQrImg");
-
-      hintEl.textContent = `UPI ID: ${OWNER_UPI_ID} • Amount: ₹${total}`;
-      linkEl.href = upiUrl;
-      qrEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUrl)}`;
-      qrEl.style.display = "block";
-      upiBox.style.display = "block";
+      err.textContent = "";
+      return true;
     }
-
-    function renderCart() {
-      const entries = Object.values(cart);
-      const cartEl = document.getElementById("cart");
-      const totalEl = document.getElementById("totalText");
-      const barCount = document.getElementById("barCount");
-      const barTotal = document.getElementById("barTotal");
-
-      if (entries.length === 0) {
-        cartEl.innerHTML = "உங்கள் கார்ட் காலியாக உள்ளது.";
-        totalEl.textContent = "₹0";
-        barCount.textContent = "0 items selected";
-        barTotal.textContent = "₹0";
-        updatePaymentBox();
-        return;
-      }
-
-      let total = 0;
-      let count = 0;
-      cartEl.innerHTML = entries.map(row => {
-        const lineTotal = row.price * row.qty;
-        total += lineTotal;
-        count += row.qty;
-        return `<div class="cart-row"><span>${row.name} × ${row.qty}</span><strong>₹${lineTotal}</strong></div>`;
-      }).join("");
-
-      totalEl.textContent = `₹${total}`;
-      barCount.textContent = `${count} item(s) selected`;
-      barTotal.textContent = `₹${total}`;
-      updatePaymentBox();
-    }
-
-    function buildWhatsAppUrl(orderId, table, itemsText, total, time, payMode) {
-      const text =
-        `Queen Nilgiris Cafe - New Order\n` +
-        `Order ID: ${orderId}\n` +
-        `Table: ${table}\n` +
-        `Items: ${itemsText}\n` +
-        `Total: ₹${total}\n` +
-        `Payment: ${payMode}\n` +
-        `Time: ${time}`;
-      return `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
-    }
-
-    async function submitOrder() {
-      const entries = Object.values(cart);
-      const msgEl = document.getElementById("statusMsg");
-      const waBox = document.getElementById("waBox");
-      const btn = document.getElementById("submitBtn");
-
-      if (entries.length === 0) {
-        msgEl.className = "msg err";
-        msgEl.textContent = "முதலில் ஏதாவது ஒரு ஜூஸை Add செய்யவும்.";
-        waBox.innerHTML = "";
-        return;
-      }
-
-      const table = (document.getElementById("tableInput").value || "Table 1").trim();
-      const payMode = document.getElementById("payMode").value;
-      const itemsText = entries.map(e => `${e.name} x${e.qty}`).join(", ");
-      const total = getTotal();
-      const orderId = "ORD-" + Math.floor(10000 + Math.random() * 90000);
-      const time = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-
-      btn.disabled = true;
-      msgEl.className = "msg";
-      msgEl.textContent = "Sending order...";
-      waBox.innerHTML = "";
-
-      try {
-        fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            id: orderId, table, items: itemsText, total, payment: payMode, time, status: "Pending"
-          })
-        }).catch(() => {});
-
-        const waUrl = buildWhatsAppUrl(orderId, table, itemsText, total, time, payMode);
-        msgEl.className = "msg";
-        msgEl.textContent = `Order sent! (${orderId})`;
-        waBox.innerHTML = `<a class="wa-btn" href="${waUrl}" target="_blank" rel="noopener">WhatsApp-ல் அனுப்பு</a>`;
-
-        Object.keys(cart).forEach(k => delete cart[k]);
-        renderMenu();
-        renderCart();
-        window.location.href = waUrl;
-      } catch (err) {
-        msgEl.className = "msg err";
-        msgEl.textContent = "Order அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    initTableFromQuery();
-    renderMenu();
-    renderCart();
   </script>
 </body>
 </html>
-{ id: "watermelon", name: "தர்பூசணி (Watermelon)", desc: "ஃப்ரெஷ் பழம் / ஜூஸ்", price: 60 },
-{ id: "orange", name: "ஆரஞ்சு (Orange)", desc: "ஃப்ரெஷ் பழம் / ஜூஸ்", price: 70 }
+"""
+
+
+@app.get("/")
+def home():
+    orders = load_orders()
+    recent_orders = list(reversed(list(orders.values())))[:5]
+    return render_template_string(
+        HTML_TEMPLATE,
+        shop_name=SHOP_NAME,
+        tables=TABLES,
+        menu=MENU,
+        order=None,
+        recent_orders=recent_orders,
+    )
+
+
+@app.post("/order")
+def create_order():
+    table_no = request.form.get("table_no", "Table 1")
+    payment_mode = request.form.get("payment_mode", "UPI / Soundbox QR")
+
+    items = []
+    total = 0
+    for item in MENU:
+        raw = request.form.get(f"qty_{item['id']}", "0")
+        qty = max(0, int(raw) if str(raw).isdigit() else 0)
+        if qty > 0:
+            sub = qty * item["price"]
+            total += sub
+            items.append(f"• {item['name']} x{qty} = ₹{sub}")
+
+    if not items:
+        return redirect(url_for("home"))
+
+    order_id = "ORD-" + uuid.uuid4().hex[:6].upper()
+    orders = load_orders()
+    orders[order_id] = {
+        "order_id": order_id,
+        "table_no": table_no,
+        "payment_mode": payment_mode,
+        "items": items,
+        "total": total,
+        "status": "Pending Payment",
+    }
+    save_orders(orders)
+    return redirect(url_for("view_order", order_id=order_id))
+
+
+@app.get("/order/<order_id>")
+def view_order(order_id):
+    orders = load_orders()
+    order = orders.get(order_id)
+    if not order:
+        return redirect(url_for("home"))
+
+    msg = "\n".join([
+        f"புதிய ஆர்டர் ({order['order_id']})",
+        f"டேபிள்: {order['table_no']}",
+        f"பேமெண்ட்: {order['payment_mode']}",
+        *order["items"],
+        f"மொத்தம்: ₹{order['total']}",
+        f"நிலை: {order['status']}",
+    ])
+    wa_url = f"https://wa.me/{WA_NUMBER}?text={quote(msg)}"
+    return render_template_string(
+        HTML_TEMPLATE,
+        shop_name=SHOP_NAME,
+        tables=TABLES,
+        menu=MENU,
+        order=order,
+        upi_id=UPI_ID,
+        wa_url=wa_url,
+        recent_orders=[],
+    )
+
+
+@app.post("/order/<order_id>/complete")
+def complete_order(order_id):
+    orders = load_orders()
+    if order_id in orders:
+        orders[order_id]["status"] = "Order Completed"
+        save_orders(orders)
+    return redirect(url_for("view_order", order_id=order_id))
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
